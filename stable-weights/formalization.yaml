@@ -92,4 +92,4 @@ review:
     library build and checks of the 40 statement freeze records. On 22 December 2026 the cached
     export passed the strict library and Solution build, Challenge elaboration and the
     40-declaration axiom check.
-    22 December 2026 — GitHub Actions CI and the official Palomar full preflight for all seven entries have not yet run.
+    22 December 2026, source commit c91fcbe: GitHub Actions CI passed (run 50932573867), and the official Palomar full mechanical preflight (pipeline d066dab) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting (runs walks 50932620311, bridges 50932625619, maps 50932631202, walks-ii 50932637218, trees-ii 50932643189, maps-ii 50932649207, stable-weights 50932654705). Later commits change documentation only.
