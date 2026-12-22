@@ -158,7 +158,7 @@ theorem faceDegree_eq_natCard_orbit {m : ℕ} {R : BDGJSRotationSystem m} (f : O
 end BGW.RandomMaps
 namespace BGW.MetricMeasure
 variable {X Y : Type u} [MetricSpace X] [MeasurableSpace X] [MetricSpace Y] [MeasurableSpace Y]
-/-- The maximum of the Hausdorff and Lévy–Prokhorov costs in each common isometric embedding. -/
+/-- The set of sums of the Hausdorff and Lévy–Prokhorov costs over common isometric embeddings. -/
 @[nolint unusedArguments]
 def ghpCosts [CompactSpace X] [BorelSpace X] [CompactSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set ℝ :=
   {r | ∃ Z : Type u, ∃ m : MetricSpace Z,
@@ -613,7 +613,7 @@ def mapHalfDegrees {m : ℕ} : MapsRootedMap m → Multiset ℕ :=
     (fun _ _ => rawHalfDegrees_iso)
 /-- The product over the half-degrees of all faces, mirroring the Boltzmann weight in `BGW.RandomMaps.LabelledMobile`. -/
 def mapFaceWeight (q : ℕ → ℝ≥0) {m : ℕ} (M : MapsRootedMap m) : ℝ≥0 := ((mapHalfDegrees M).map q).prod
-/-- Half-degree of the face to the right of the root dart. -/
+/-- The full degree of the face to the right of the root dart. -/
 def mapsRawPerimeter {m : ℕ} (R : RawOrientedRootedMap m) : ℕ := faceDegree (orbit (facePerm R.rotation) (R.rotation.edge R.rootDart))
 /-- Perimeter is unchanged by a root-preserving dart relabelling. -/
 theorem mapsRawPerimeter_iso {m : ℕ} (R S : RawOrientedRootedMap m)
