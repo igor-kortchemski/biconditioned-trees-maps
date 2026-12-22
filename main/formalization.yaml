@@ -1,0 +1,117 @@
+# Metadata of this Palomar entry, schema v0.4.
+version: v0.4
+project:
+  name: "Large deviation local limit theorems and limits of biconditioned planar maps"
+  description: >-
+    This entry gives the two theorems of the paper's introduction. Theorem 1.1 uses matched
+    exponential tilts of walks with nonnegative integer steps and gives uniform Gaussian local
+    limits in three regimes. At a limiting mean strictly inside the tilt range and with span one
+    the square scale is the row length times the tilted variance. At a diverging sublinear
+    endpoint, with positive zero and one atoms, it is the endpoint. At a superlinear endpoint,
+    with span one and an algebraic generating-function pole of exponent alpha under the disk
+    hypotheses, it is x_n squared divided by alpha n. Theorem 1.2 gives convergence in law to the
+    Brownian sphere in the Gromov–Hausdorff–Prokhorov topology for uniform bipartite maps with
+    prescribed numbers of edges and vertices, when the numbers of vertices and faces both
+    diverge, with the explicit distance factor from the vertex proportion. Theorem 1.2 is
+    conditional on MapInvariancePrinciple, which characterizes the Brownian sphere law.
+  authors:
+    - Igor Kortchemski
+  license: Apache-2.0
+  responsible_maintainers:
+    - Igor Kortchemski
+classification:
+  arxiv: [math.PR]
+  # Primary 60F05, 60F17, 05C80. Secondary 60D05, 05C05.
+  msc2020: [60F05, 60F17, 05C80, 60D05, 05C05]
+sources:
+  - title: "Large deviation local limit theorems and limits of biconditioned planar maps"
+    authors: [Igor Kortchemski, Cyril Marzouk]
+    id: doi:10.1214/22-AAP1906
+    type: paper
+    location: https://doi.org/10.1214/22-AAP1906
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Ann. Appl. Probab. 33(5) (2023), 3755–3802, doi:10.1214/22-AAP1906. The formalization
+      follows the published version and numbering. The arXiv version, arXiv:2101.01682v3, is
+      titled Large deviation Local Limit Theorems and limits of biconditioned Trees and Maps.
+      Published Lemma 2.2 is arXiv Lemma 2.1, Theorem 2.4 is arXiv Theorem 2.2, and Propositions
+      A.1–A.5 are arXiv Propositions 6.1–6.5. Sections 1, 3, 4 and 5 are identical. Igor
+      Kortchemski, a coauthor of the paper, directed the formalization. The paper is excluded
+      from the software license and is absent from the repository.
+related_formalizations:
+  - id: https://github.com/igor-kortchemski/random-trees-lean
+    relationship: builds-on
+    note: >-
+      Lake git dependency bgw, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1.
+      This version was released for the project with nineteen public computation lemmas for maps.
+status:
+  scope: >-
+    The repository proves all 40 numbered statements of the published paper, excluding remarks.
+    The map theorems (1.2, 5.2, 5.4 and 5.5) take MapInvariancePrinciple as an explicit
+    hypothesis. This is Marzouk, Ann. H. Lebesgue 5 (2022), Theorems 1.1–1.3, for maps with
+    prescribed face degrees. It characterizes the Brownian sphere law parameter.
+    This entry, for the paper's main results, compares 4 paper declarations (Theorem 1.1 (i)–(iii)
+    and Theorem 1.2) and selected auxiliary declarations. The other 36 statements are proved in
+    the same repository and compared in seven further Comparator configurations listed in
+    FORMALIZATION_REPORT.md. The Mathlib-only Challenge is BiconditionedTreesMapsChallengeMain.lean. Its four definition
+    holes are the GHP pseudometric, fixed by
+    BGW.MetricMeasure.MeasuredGHSpace.dist_toMeasuredGHSpace, the connected-graph metric, fixed
+    by SimpleGraph.Connected.metricSpace_dist, the coding pseudometric, fixed by
+    BGW.ContinuumTrees.Coding.dist_point, and the Brownian bridge law, fixed by
+    BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff via the finite-dimensional Gaussian means
+    and covariances. The distances determine the metric structures by extensionality. Documented
+    run_cmd overrides give height 34 to the GHP pseudometric for the Borel instance, zero to the
+    rooted-map isomorphism relation and faceDegree for the setoid and face statistics, and 53 to
+    the Brownian bridge law for the excursion and CRT definitions.
+  # Deliberate Challenge holes are excluded from these counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: BiconditionedTreesMaps.theorem_1_1_i
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: main/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_1_1_ii
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: main/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_1_1_iii
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: main/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_1_2
+      file: BiconditionedTreesMaps/Statements/Maps.lean
+      comparator_config: main/comparator.json
+automation:
+  methods:
+    - method: agent
+      framework: AI coding agents with a coordinating agent
+      tool_setup: >-
+        Lean v4.35.0 and its Mathlib. GPT-6.2 Sol (OpenAI), Kimi K3.1 (Moonshot AI)
+        and DeepSeek worked on Lean code. Claude coordinated the work and ran audits.
+        GPT-6.3 Astra and Gemini reviewed statements.
+      prompting_notes: >-
+        Formalize the numbered results of the published paper, preserving their
+        hypotheses and quantifiers and recording corrections and reading choices.
+  notes: >-
+    Igor Kortchemski directed the formalization. The Lean kernel checked the proofs.
+fidelity:
+  divergences: >-
+    The published numbering is used. For Theorem 1.1 (iii), the algebraic disk hypothesis bounds
+    the interior values on compact sets in the punctured closed disk. Theorem 1.2 assumes
+    Marzouk's prescribed-degree invariance principle. See FORMALIZATION_REPORT.md.
+review:
+  status: agent-audited with delegated statement approval and kernel-checked proofs
+  notes: >-
+    Agents of several model families audited the statements, with blind read-backs. For the
+    provisional set of 25, GPT-6.3 Astra and Gemini independently reviewed the statements before
+    proof work. On 21 December 2026, under the author's delegation, Astra ratified 24 and
+    rejected the then-current Theorem 4.3 (iii), which was restated along compatible sizes.
+    Astra approved the 17 later statements, including that restatement, before proof work under
+    the same delegation. Claude Sonnet re-audited every main proof before sealing. No human
+    review of the proofs is claimed.
+    December 2026 development verification covered statement
+    comparison, permitted axioms, leanchecker and NanoDa replay for all seven entries, a strict
+    library build and checks of the 40 statement freeze records. On 22 December 2026 the cached
+    export passed the strict library and Solution build, Challenge elaboration and the
+    40-declaration axiom check.
+    22 December 2026, source commit c91fcbe: GitHub Actions CI passed (run 50932573867), and the official Palomar full mechanical preflight (pipeline d066dab) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting (runs walks 50932620311, bridges 50932625619, maps 50932631202, walks-ii 50932637218, trees-ii 50932643189, maps-ii 50932649207, stable-weights 50932654705). The main-results entry main was added in a later commit, with its own checks.

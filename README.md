@@ -1,6 +1,6 @@
 # Large deviation local limit theorems and limits of biconditioned planar maps
 
-**22 December 2026, source commit `c91fcbe`: GitHub Actions CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932573867)), and the official Palomar full mechanical preflight (pipeline `d066dab`) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting: [walks](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932620311), [bridges](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932625619), [maps](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932631202), [walks-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932637218), [trees-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932643189), [maps-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932649207), [stable-weights](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932654705). Later commits change documentation only.**
+**22 December 2026, source commit `c91fcbe`: GitHub Actions CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932573867)), and the official Palomar full mechanical preflight (pipeline `d066dab`) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting: [walks](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932620311), [bridges](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932625619), [maps](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932631202), [walks-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932637218), [trees-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932643189), [maps-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932649207), [stable-weights](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932654705). The main-results entry `main` was added in a later commit, with its own checks.**
 
 Lean 4 and Mathlib formalization of the paper by Igor Kortchemski and Cyril Marzouk,
 *Annals of Applied Probability* 33(5) (2023), 3755–3802. The formalization follows the published
@@ -40,11 +40,12 @@ for maps. It also maps each numbered statement to its declaration and Comparator
 
 ## Where to start
 
+- [Main-results Challenge](BiconditionedTreesMapsChallengeMain.lean) for Theorems 1.1 and 1.2, the two theorems of the introduction, in one Mathlib-only file. Its configuration [`main/comparator.json`](main/comparator.json) is the entry for the Palomar submission.
 - [Public theorem statements](BiconditionedTreesMaps/Statements) for the frozen Lean declarations and their proof entry points.
 - [Walk Challenge](BiconditionedTreesMapsChallenge.lean) for a Mathlib-only presentation of the local limits, tilting and the Appendix statements.
 - [Tree Challenge](BiconditionedTreesMapsChallengeTreesII.lean) for the discrete Vervaat rotation and compatible-size limits.
 - [Map Challenge](BiconditionedTreesMapsChallengeMaps.lean) for finite maps, the metric-measure laws and the invariance principle.
-- [Seven Comparator configurations](FORMALIZATION_REPORT.md#comparator-entries) for the entry files and deliberate Challenge holes.
+- [Seven further Comparator configurations](FORMALIZATION_REPORT.md#comparator-entries), which together cover all 40 statements, for the entry files and deliberate Challenge holes.
 
 ## Verify
 
@@ -61,18 +62,18 @@ lake exe cache get
 lake build --wfail BiconditionedTreesMaps
 ```
 
-For a local comparison on Linux with bubblewrap, use `lake comparator --config comparator.json`.
-For a folder entry, pass its configuration from the repository root.
+For a local comparison on Linux with bubblewrap, use `lake comparator --config main/comparator.json`
+for the main results. For another entry, pass its configuration from the repository root.
 [Lake Comparator documentation](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
 
-The CI workflow builds the library and seven Solutions with warnings as errors, elaborates
-the seven Challenges, and checks the axioms of the 40 paper declarations. Comparator
+The CI workflow builds the library and eight Solutions with warnings as errors, elaborates
+the eight Challenges, and checks the axioms of the 40 paper declarations. Comparator
 matches the Challenge and Solution statements and their selected definitions and checks
 the permitted axioms. The separate manual Palomar workflow runs the official full
 mechanical preflight for a selected entry.
 [CI workflow](.github/workflows/lean_action_ci.yml) · [Palomar workflow](.github/workflows/palomar.yml)
 
-In December 2026, all seven entries passed local statement comparison, the permitted-axiom
+In December 2026, all eight entries passed local statement comparison, the permitted-axiom
 check, leanchecker and NanoDa replay in the development repository.
 The development verification included a strict library build and checks of the freeze
 records for all 40 statements. On 22 December 2026 the cached export passed the strict

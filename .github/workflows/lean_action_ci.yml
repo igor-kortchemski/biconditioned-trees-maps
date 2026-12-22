@@ -30,7 +30,7 @@ jobs:
           use-mathlib-cache: 'true'
           test: 'false'
           lint: 'false'
-      - name: Build the library and all Solutions with warnings as errors
+      - name: Build the library and all eight Solutions with warnings as errors
         run: >-
           lake build --wfail BiconditionedTreesMaps
           BiconditionedTreesMapsSolution
@@ -40,7 +40,8 @@ jobs:
           BiconditionedTreesMapsSolutionTreesII
           BiconditionedTreesMapsSolutionMapsII
           BiconditionedTreesMapsSolutionStableWeights
-      - name: Elaborate all Challenges with their deliberate holes
+          BiconditionedTreesMapsSolutionMain
+      - name: Elaborate all eight Challenges with their deliberate holes
         run: >-
           lake build
           BiconditionedTreesMapsChallenge
@@ -50,6 +51,7 @@ jobs:
           BiconditionedTreesMapsChallengeTreesII
           BiconditionedTreesMapsChallengeMapsII
           BiconditionedTreesMapsChallengeStableWeights
+          BiconditionedTreesMapsChallengeMain
       - name: Check the axioms of the 40 paper declarations
         run: |
           set -euo pipefail

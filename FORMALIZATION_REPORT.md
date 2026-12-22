@@ -41,7 +41,8 @@ to prescribed degree profiles and then invoke the corresponding field of the hyp
 
 Each of the 40 numbered statements, counting separately the formalized parts and
 excluding remarks, is proved in the `BiconditionedTreesMaps` namespace. Every declaration
-below is selected by exactly one Comparator configuration. The module column gives the
+below is selected by exactly one of the seven configurations in the table's last column;
+Theorems 1.1 (i)–(iii) and 1.2 are also selected by the main-results entry `main`. The module column gives the
 suffix after `BiconditionedTreesMaps.Statements.` and links to the module source. The entry
 column links to the corresponding configuration. The two examples are numbered statements
 even though there are no limit hypotheses to discharge for their explicit computations.
@@ -278,13 +279,16 @@ and the signed path in the p. 3788 display uses $W_{nt}$ itself.
 
 ## Comparator entries
 
-All seven Challenges import only Mathlib. The Solutions supply the proved declarations
+All eight Challenges import only Mathlib. The entry `main` gathers the two theorems of the
+paper's introduction, Theorem 1.1 (i)–(iii) and Theorem 1.2, and is the entry for the
+Palomar submission; the seven others together select all 40 statements. The Solutions supply the proved declarations
 from the library and their dependencies. Each configuration selects the paper results
 listed in the correspondence table and may also select auxiliary theorems and definitions
 reached by those results. The table counts only the paper declarations.
 
 | Entry | Challenge | Paper declarations | Definition holes |
 | --- | --- | ---: | --- |
+| [main](main/comparator.json) | [BiconditionedTreesMapsChallengeMain](BiconditionedTreesMapsChallengeMain.lean) | 4 | GHP pseudometric, connected-graph metric, coding pseudometric and Brownian bridge law |
 | [walks](comparator.json) | [BiconditionedTreesMapsChallenge](BiconditionedTreesMapsChallenge.lean) | 11 | None |
 | [bridges](bridges/comparator.json) | [BiconditionedTreesMapsChallengeBridges](BiconditionedTreesMapsChallengeBridges.lean) | 7 | Skorokhod metric and Brownian bridge law |
 | [maps](maps/comparator.json) | [BiconditionedTreesMapsChallengeMaps](BiconditionedTreesMapsChallengeMaps.lean) | 5 | GHP pseudometric, connected-graph metric, coding pseudometric and Brownian bridge law |
@@ -298,7 +302,7 @@ reached by those results. The table counts only the paper declarations.
   `BGW.ContinuumTrees.BrownianBridge.law_eq_iff` determines the Brownian bridge
   law by the means and covariances of its finite-dimensional Gaussian marginals.
   Evaluation cylinders generate the continuous-path Borel σ-algebra.
-- In **maps** and **maps-ii**, `BGW.MetricMeasure.MeasuredGHSpace.dist_toMeasuredGHSpace`
+- In **main**, **maps** and **maps-ii**, `BGW.MetricMeasure.MeasuredGHSpace.dist_toMeasuredGHSpace`
   fixes the GHP pseudometric by the common-embedding infimum on representatives.
   `SimpleGraph.Connected.metricSpace_dist` fixes the metric for each connectedness
   witness by shortest-path distance. `BGW.ContinuumTrees.Coding.dist_point`
@@ -309,7 +313,7 @@ reached by those results. The table counts only the paper declarations.
 - The documented `run_cmd` calls use Lean definition-height overrides to
   match the elaborated dependencies. **Bridges**, **walks-ii** and **trees-ii**
   set height 53 for the Brownian bridge law so that dependent bridge or
-  excursion definitions retain the development's heights. **Maps** and
+  excursion definitions retain the development's heights. **Main**, **maps** and
   **maps-ii** use that override for the excursion and CRT law, set height 34
   for the GHP pseudometric so the Borel instance uses the original height,
   and set height zero for the rooted-map isomorphism relation and `faceDegree`
@@ -318,15 +322,15 @@ reached by those results. The table counts only the paper declarations.
 
 ## Verification
 
-**22 December 2026, source commit `c91fcbe`: GitHub Actions CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932573867)), and the official Palomar full mechanical preflight (pipeline `d066dab`) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting: [walks](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932620311), [bridges](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932625619), [maps](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932631202), [walks-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932637218), [trees-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932643189), [maps-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932649207), [stable-weights](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932654705). Later commits change documentation only.**
+**22 December 2026, source commit `c91fcbe`: GitHub Actions CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932573867)), and the official Palomar full mechanical preflight (pipeline `d066dab`) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting: [walks](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932620311), [bridges](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932625619), [maps](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932631202), [walks-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932637218), [trees-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932643189), [maps-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932649207), [stable-weights](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932654705). The main-results entry `main` was added in a later commit, with its own checks.**
 
 | Check | Evidence |
 | --- | --- |
 | Statement freeze records | Checked for all 40 declarations in December 2026. |
-| Local statement comparison and permitted axioms | All seven entries passed in December 2026, in the development repository. |
-| Local kernel replay | All seven Solutions passed leanchecker and NanoDa replay in the same development verification. |
-| Strict library and Solution build | The development library passed `lake build --wfail`. On 22 December 2026 the library and all seven Solution targets passed a strict build with the export's local cache. |
-| Challenge elaboration | All seven exported Challenge targets built locally on 22 December 2026. The holes in these modules are intentional. |
+| Local statement comparison and permitted axioms | All eight entries passed in December 2026, in the development repository. |
+| Local kernel replay | All eight Solutions passed leanchecker and NanoDa replay in the same development verification. |
+| Strict library and Solution build | The development library passed `lake build --wfail`. On 22 December 2026 the library and the first seven Solution targets passed a strict build with the export's local cache. |
+| Challenge elaboration | The first seven exported Challenge targets built locally on 22 December 2026. The holes in these modules are intentional. |
 | Direct axiom check | The CI step's command was run locally on the export on 22 December 2026. All 40 declarations reported exactly the permitted axioms `propext`, `Classical.choice` and `Quot.sound`. |
 | Static source inspection | All selected names have a declaration line in their Challenge according to the static anchor check. All Lean files have module headers. Each Challenge is within 1,000 lines and 100 KiB. |
 

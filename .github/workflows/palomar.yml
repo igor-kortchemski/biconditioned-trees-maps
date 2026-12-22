@@ -12,7 +12,7 @@ on:
         description: "Entry to verify"
         required: true
         type: choice
-        options: [walks, bridges, maps, walks-ii, trees-ii, maps-ii, stable-weights]
+        options: [main, walks, bridges, maps, walks-ii, trees-ii, maps-ii, stable-weights]
       authorization_relationship:
         description: "Exact Palomar authorization relationship sentence"
         required: true
