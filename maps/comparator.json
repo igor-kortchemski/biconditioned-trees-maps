@@ -1,0 +1,34 @@
+{
+  "challenge_module": "BiconditionedTreesMapsChallengeMaps",
+  "solution_module": "BiconditionedTreesMapsSolutionMaps",
+  "theorem_names": [
+    "BiconditionedTreesMaps.example_5_1",
+    "BiconditionedTreesMaps.theorem_1_2",
+    "BiconditionedTreesMaps.theorem_5_2_i",
+    "BiconditionedTreesMaps.theorem_5_2_ii",
+    "BiconditionedTreesMaps.theorem_5_2_iii",
+    "BGW.MetricMeasure.MeasuredGHSpace.dist_toMeasuredGHSpace",
+    "BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff",
+    "SimpleGraph.Connected.metricSpace_dist",
+    "BGW.ContinuumTrees.Coding.dist_point",
+    "BiconditionedTreesMaps.mapsRawConnected",
+    "BiconditionedTreesMaps.mapsRootedIso_equivalence",
+    "BiconditionedTreesMaps.mapsRootedFinite",
+    "BiconditionedTreesMaps.rawMapSpace_eq_of_iso",
+    "BiconditionedTreesMaps.rawHalfDegrees_iso",
+    "BiconditionedTreesMaps.mapsRawPerimeter_iso",
+    "BGW.ContinuumTrees.Coding.continuous_intervalMin",
+    "BiconditionedTreesMaps.BoundaryRow.sigma_pos"
+  ],
+  "definition_names": [
+    "BGW.MetricMeasure.MeasuredGHSpace.instPseudoMetricSpace",
+    "BGW.ContinuumTrees.BrownianBridge.law",
+    "SimpleGraph.Connected.metricSpace",
+    "BGW.ContinuumTrees.Coding.instPseudoMetricSpacePoint"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,124 @@
+# Metadata of this Palomar entry, schema v0.4.
+version: v0.4
+project:
+  name: "Large deviation local limit theorems and limits of biconditioned planar maps"
+  description: >-
+    This entry treats the discrete Vervaat rotation and compatible-size tree limits. Lemma 4.1
+    turns the bridge into the excursion by rotating the increments and their leaf markers after
+    the first path minimum, for positive excursion weight and 1 <= K <= n. Theorem 4.3 (i) gives
+    the Brownian excursion and square-sum concentration at one at square scale nbF''(b)/F'(b),
+    along diverging compatible sizes with positive radius, positive weight at zero and at a
+    branching degree, and an interior limiting leaf fraction matched by b. Theorem 4.4 uses
+    diverging compatible sizes, positive zero weight and the stable expansion and norming of the
+    boundary law. Part (i) treats finite normalized leaf excess and gives the duration-1/m
+    Vervaat excursion traversed in unit time, with the boundary variance factor and the
+    corresponding square law. The square law at stable index two is a constant, and below two it
+    is the squared-jump sum. Part (ii) treats sublinear negative excess diverging on the stable
+    scale, and gives the leaf-matched tilt epsilon_n, a Brownian excursion with the stated
+    multiplier, and square-sum concentration at the boundary constant at square scale
+    |lambda_n|/epsilon_n. Part (iii) treats positive excess diverging on the stable scale,
+    assuming regular variation of the positive boundary tilt with index -beta, beta > 2 and beta
+    different from 3. Its finite-variance condition uses threshold sqrt(c N log N) on the
+    separated excess lambda_n/d - 1, with N = n - K, d = 1 - A(rho), and c greater than (beta -
+    3) times the separated-step variance. Dividing by lambda_n/d gives a right-continuous path
+    with one jump at zero and linear decrease, square-sum dominance by the maximum, and maximum
+    asymptotic to lambda_n/d.
+  authors:
+    - Igor Kortchemski
+  license: Apache-2.0
+  responsible_maintainers:
+    - Igor Kortchemski
+classification:
+  arxiv: [math.PR]
+  # Primary 60F05, 60F17, 05C80. Secondary 60D05, 05C05.
+  msc2020: [60F05, 60F17, 05C80, 60D05, 05C05]
+sources:
+  - title: "Large deviation local limit theorems and limits of biconditioned planar maps"
+    authors: [Igor Kortchemski, Cyril Marzouk]
+    id: doi:10.1214/22-AAP1906
+    type: paper
+    location: https://doi.org/10.1214/22-AAP1906
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Ann. Appl. Probab. 33(5) (2023), 3755–3802, doi:10.1214/22-AAP1906. The formalization
+      follows the published version and numbering. The arXiv version, arXiv:2101.01682v3, is
+      titled Large deviation Local Limit Theorems and limits of biconditioned Trees and Maps.
+      Published Lemma 2.2 is arXiv Lemma 2.1, Theorem 2.4 is arXiv Theorem 2.2, and Propositions
+      A.1–A.5 are arXiv Propositions 6.1–6.5. Sections 1, 3, 4 and 5 are identical. Igor
+      Kortchemski, a coauthor of the paper, directed the formalization. The paper is excluded
+      from the software license and is absent from the repository.
+related_formalizations:
+  - id: https://github.com/igor-kortchemski/random-trees-lean
+    relationship: builds-on
+    note: >-
+      Lake git dependency bgw, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1.
+      This version was released for the project with nineteen public computation lemmas for maps.
+status:
+  scope: >-
+    The repository proves all 40 numbered statements of the published paper, excluding remarks.
+    The map theorems (1.2, 5.2, 5.4 and 5.5) take MapInvariancePrinciple as an explicit
+    hypothesis. This is Marzouk, Ann. H. Lebesgue 5 (2022), Theorems 1.1–1.3, for maps with
+    prescribed face degrees. It characterizes the Brownian sphere law parameter.
+    This entry compares 5 paper declarations and selected auxiliary declarations. The
+    Mathlib-only Challenge is BiconditionedTreesMapsChallengeTreesII.lean. Its two definition
+    holes are the Skorokhod metric, fixed by BGW.Skorokhod.dist_eq_j1Dist and metric
+    extensionality, and the Brownian bridge law, fixed by
+    BGW.ContinuumTrees.BrownianBridge.law_eq_iff via the finite-dimensional Gaussian means and
+    covariances. A documented run_cmd sets the bridge law's definition height to 53 for the
+    dependent bridge and excursion definitions.
+  # Deliberate Challenge holes are excluded from these counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: BiconditionedTreesMaps.lemma_4_1
+      file: BiconditionedTreesMaps/Statements/Trees.lean
+      comparator_config: trees-ii/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_4_3_i
+      file: BiconditionedTreesMaps/Statements/TreesII.lean
+      comparator_config: trees-ii/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_4_4_i
+      file: BiconditionedTreesMaps/Statements/TreesII.lean
+      comparator_config: trees-ii/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_4_4_ii
+      file: BiconditionedTreesMaps/Statements/TreesII.lean
+      comparator_config: trees-ii/comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_4_4_iii
+      file: BiconditionedTreesMaps/Statements/TreesII.lean
+      comparator_config: trees-ii/comparator.json
+automation:
+  methods:
+    - method: agent
+      framework: AI coding agents with a coordinating agent
+      tool_setup: >-
+        Lean v4.35.0 and its Mathlib. GPT-6.2 Sol (OpenAI), Kimi K3.1 (Moonshot AI)
+        and DeepSeek worked on Lean code. Claude coordinated the work and ran audits.
+        GPT-6.3 Astra and Gemini reviewed statements.
+      prompting_notes: >-
+        Formalize the numbered results of the published paper, preserving their
+        hypotheses and quantifiers and recording corrections and reading choices.
+  notes: >-
+    Igor Kortchemski directed the formalization. The Lean kernel checked the proofs.
+fidelity:
+  divergences: >-
+    The discrete Vervaat transform rotates increments. The tree limits retain all compatible
+    lattice classes. Theorem 4.4 (i) uses the duration-1/m bridge, and part (iii) corrects the
+    separated-walk threshold, path scale and right-continuity convention. See
+    FORMALIZATION_REPORT.md.
+review:
+  status: agent-audited with delegated statement approval and kernel-checked proofs
+  notes: >-
+    Agents of several model families audited the statements, with blind read-backs. For the
+    provisional set of 25, GPT-6.3 Astra and Gemini independently reviewed the statements before
+    proof work. On 21 December 2026, under the author's delegation, Astra ratified 24 and
+    rejected the then-current Theorem 4.3 (iii), which was restated along compatible sizes.
+    Astra approved the 17 later statements, including that restatement, before proof work under
+    the same delegation. Claude Sonnet re-audited every main proof before sealing. No human
+    review of the proofs is claimed.
+    December 2026 development verification covered statement
+    comparison, permitted axioms, leanchecker and NanoDa replay for all seven entries, a strict
+    library build and checks of the 40 statement freeze records. On 22 December 2026 the cached
+    export passed the strict library and Solution build, Challenge elaboration and the
+    40-declaration axiom check.
+    22 December 2026 — GitHub Actions CI and the official Palomar full preflight for all seven entries have not yet run.

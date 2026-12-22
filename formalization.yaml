@@ -1,0 +1,341 @@
+# Metadata of this Palomar entry, schema v0.4.
+version: v0.4
+project:
+  name: "Large deviation local limit theorems and limits of biconditioned planar maps"
+  description: >-
+    This entry treats large-deviation local limits and sums of squared increments for walks with
+    nonnegative integer steps. Theorem 1.1 uses matched exponential tilts and gives uniform
+    Gaussian local limits in three regimes. At a limiting mean strictly inside the tilt range
+    and with span one the square scale is the row length times the tilted variance. At a
+    diverging sublinear endpoint, with positive zero and one atoms, it is the endpoint. At a
+    superlinear endpoint, with span one and an algebraic generating-function pole of exponent
+    alpha under the disk hypotheses, it is x_n squared divided by alpha n. Theorem 2.4 gives the
+    Gaussian local limit for a span-one law with stable expansion and diverging stable norming,
+    for sublinear negative deviations lambda_n whose ratio to the norming tends to minus
+    infinity. The square scale is (alpha - 1) times |lambda_n| divided by the relative tilt
+    epsilon_n. Lemma 3.1 proves invariance of the bridge under positive exponential tilts and
+    constructs the normalized step law at a positive tilt up to the radius, with nonempty
+    support and a summable first moment. Propositions A.1–A.3 give concentration of the
+    squared-increment sums of compatible bridges in the three regimes of Theorem 1.1, at the raw
+    second moment per step, at one after division by x_n, and at (alpha + 1)/alpha after
+    division by x_n squared over n, respectively. A.4 gives the negative-deviation square limit
+    for compatible span-one bridges with a boundary stable law and the conditions of Theorem
+    2.4, at scale |lambda_n|/epsilon_n. Its constant is alpha - 1 plus the finite-variance
+    correction. A.5 treats compatible span-one bridges with stable index two and finite
+    normalized displacement, with square scale r_n squared and constant two plus twice the
+    finite-variance correction.
+  authors:
+    - Igor Kortchemski
+  license: Apache-2.0
+  responsible_maintainers:
+    - Igor Kortchemski
+classification:
+  arxiv: [math.PR]
+  # Primary 60F05, 60F17, 05C80. Secondary 60D05, 05C05.
+  msc2020: [60F05, 60F17, 05C80, 60D05, 05C05]
+sources:
+  - title: "Large deviation local limit theorems and limits of biconditioned planar maps"
+    authors: [Igor Kortchemski, Cyril Marzouk]
+    id: doi:10.1214/22-AAP1906
+    type: paper
+    location: https://doi.org/10.1214/22-AAP1906
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Ann. Appl. Probab. 33(5) (2023), 3755–3802, doi:10.1214/22-AAP1906. The formalization
+      follows the published version and numbering. The arXiv version, arXiv:2101.01682v3, is
+      titled Large deviation Local Limit Theorems and limits of biconditioned Trees and Maps.
+      Published Lemma 2.2 is arXiv Lemma 2.1, Theorem 2.4 is arXiv Theorem 2.2, and Propositions
+      A.1–A.5 are arXiv Propositions 6.1–6.5. Sections 1, 3, 4 and 5 are identical. Igor
+      Kortchemski, a coauthor of the paper, directed the formalization. The paper is excluded
+      from the software license and is absent from the repository.
+related_formalizations:
+  - id: https://github.com/igor-kortchemski/random-trees-lean
+    relationship: builds-on
+    note: >-
+      Lake git dependency bgw, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1.
+      This version was released for the project with nineteen public computation lemmas for maps.
+status:
+  scope: >-
+    The repository proves all 40 numbered statements of the published paper, excluding remarks.
+    The map theorems (1.2, 5.2, 5.4 and 5.5) take MapInvariancePrinciple as an explicit
+    hypothesis. This is Marzouk, Ann. H. Lebesgue 5 (2022), Theorems 1.1–1.3, for maps with
+    prescribed face degrees. It characterizes the Brownian sphere law parameter.
+    This entry compares 11 paper declarations and selected auxiliary declarations. The
+    Mathlib-only Challenge is BiconditionedTreesMapsChallenge.lean. It has no definition holes
+    or definition-height overrides.
+  # Deliberate Challenge holes are excluded from these counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: BiconditionedTreesMaps.theorem_1_1_i
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_1_1_ii
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_1_1_iii
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.theorem_2_4
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.lemma_3_1_i
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.lemma_3_1_ii
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.proposition_A_1
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.proposition_A_2
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.proposition_A_3
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.proposition_A_4
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+    - declaration: BiconditionedTreesMaps.proposition_A_5
+      file: BiconditionedTreesMaps/Statements/Walks.lean
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: agent
+      framework: AI coding agents with a coordinating agent
+      tool_setup: >-
+        Lean v4.35.0 and its Mathlib. GPT-6.2 Sol (OpenAI), Kimi K3.1 (Moonshot AI)
+        and DeepSeek worked on Lean code. Claude coordinated the work and ran audits.
+        GPT-6.3 Astra and Gemini reviewed statements.
+      prompting_notes: >-
+        Formalize the numbered results of the published paper, preserving their
+        hypotheses and quantifiers and recording corrections and reading choices.
+  notes: >-
+    Igor Kortchemski directed the formalization. The Lean kernel checked the proofs.
+fidelity:
+  divergences: >-
+    The published numbering is used. The algebraic disk hypothesis bounds the interior values on
+    compact sets in the punctured closed disk. Appendix A.5 allows finite drift of either sign.
+    See FORMALIZATION_REPORT.md for the paper corrections and proof conventions.
+review:
+  status: agent-audited with delegated statement approval and kernel-checked proofs
+  notes: >-
+    Agents of several model families audited the statements, with blind read-backs. For the
+    provisional set of 25, GPT-6.3 Astra and Gemini independently reviewed the statements before
+    proof work. On 21 December 2026, under the author's delegation, Astra ratified 24 and
+    rejected the then-current Theorem 4.3 (iii), which was restated along compatible sizes.
+    Astra approved the 17 later statements, including that restatement, before proof work under
+    the same delegation. Claude Sonnet re-audited every main proof before sealing. No human
+    review of the proofs is claimed.
+    December 2026 development verification covered statement
+    comparison, permitted axioms, leanchecker and NanoDa replay for all seven entries, a strict
+    library build and checks of the 40 statement freeze records. On 22 December 2026 the cached
+    export passed the strict library and Solution build, Challenge elaboration and the
+    40-declaration axiom check.
+    22 December 2026 — GitHub Actions CI and the official Palomar full preflight for all seven entries have not yet run.
+alignment:
+  namespace: BiconditionedTreesMaps
+  statements:
+    - source: "Theorem 1.1 (i)"
+      lean: BiconditionedTreesMaps.theorem_1_1_i
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Theorem 1.1 (ii)"
+      lean: BiconditionedTreesMaps.theorem_1_1_ii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Theorem 1.1 (iii)"
+      lean: BiconditionedTreesMaps.theorem_1_1_iii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Theorem 1.2"
+      lean: BiconditionedTreesMaps.theorem_1_2
+      module: BiconditionedTreesMaps.Statements.Maps
+      status: proved
+      note: "Compared in maps/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Lemma 2.2 (i)"
+      lean: BiconditionedTreesMaps.lemma_2_2_i
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json."
+    - source: "Lemma 2.2 (ii)"
+      lean: BiconditionedTreesMaps.lemma_2_2_ii
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Intermediate-frequency contraction and power bounds."
+    - source: "Theorem 2.4"
+      lean: BiconditionedTreesMaps.theorem_2_4
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Lemma 3.1 (i)"
+      lean: BiconditionedTreesMaps.lemma_3_1_i
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Lemma 3.1 (ii)"
+      lean: BiconditionedTreesMaps.lemma_3_1_ii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Theorem 3.2 (i)"
+      lean: BiconditionedTreesMaps.theorem_3_2_i
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Corrected bulk square-sum constant."
+    - source: "Theorem 3.2 (ii)"
+      lean: BiconditionedTreesMaps.theorem_3_2_ii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 3.2 (iii)"
+      lean: BiconditionedTreesMaps.theorem_3_2_iii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 3.3 (i)"
+      lean: BiconditionedTreesMaps.theorem_3_3_i
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 3.3 (ii)"
+      lean: BiconditionedTreesMaps.theorem_3_3_ii
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 3.3 (iii)"
+      lean: BiconditionedTreesMaps.theorem_3_3_iii
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Positive tilt and corrected finite-variance threshold."
+    - source: "Proposition 3.4"
+      lean: BiconditionedTreesMaps.proposition_3_4
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Local-limit hypothesis on unconditioned matched tilts."
+    - source: "Proposition 3.5"
+      lean: BiconditionedTreesMaps.proposition_3_5
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Local-limit hypothesis on the unconditioned boundary walk."
+    - source: "Proposition 3.6"
+      lean: BiconditionedTreesMaps.proposition_3_6
+      module: BiconditionedTreesMaps.Statements.WalksII
+      status: proved
+      note: "Compared in walks-ii/comparator.json. Positive tilt and corrected finite-variance threshold."
+    - source: "Lemma 4.1"
+      lean: BiconditionedTreesMaps.lemma_4_1
+      module: BiconditionedTreesMaps.Statements.Trees
+      status: proved
+      note: "Compared in trees-ii/comparator.json. Rotation of increments and their leaf marks."
+    - source: "Lemma 4.2"
+      lean: BiconditionedTreesMaps.lemma_4_2
+      module: BiconditionedTreesMaps.Statements.Trees
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 4.3 (i)"
+      lean: BiconditionedTreesMaps.theorem_4_3_i
+      module: BiconditionedTreesMaps.Statements.TreesII
+      status: proved
+      note: "Compared in trees-ii/comparator.json."
+    - source: "Theorem 4.3 (ii)"
+      lean: BiconditionedTreesMaps.theorem_4_3_ii
+      module: BiconditionedTreesMaps.Statements.Trees
+      status: proved
+      note: "Compared in bridges/comparator.json."
+    - source: "Theorem 4.3 (iii)"
+      lean: BiconditionedTreesMaps.theorem_4_3_iii
+      module: BiconditionedTreesMaps.Statements.TreesII
+      status: proved
+      note: "Compared in bridges/comparator.json. Compatible size sequences, including all compatible lattice classes."
+    - source: "Theorem 4.4 (i)"
+      lean: BiconditionedTreesMaps.theorem_4_4_i
+      module: BiconditionedTreesMaps.Statements.TreesII
+      status: proved
+      note: "Compared in trees-ii/comparator.json. Duration-1/m bridge, with unit-time traversal."
+    - source: "Theorem 4.4 (ii)"
+      lean: BiconditionedTreesMaps.theorem_4_4_ii
+      module: BiconditionedTreesMaps.Statements.TreesII
+      status: proved
+      note: "Compared in trees-ii/comparator.json."
+    - source: "Theorem 4.4 (iii)"
+      lean: BiconditionedTreesMaps.theorem_4_4_iii
+      module: BiconditionedTreesMaps.Statements.TreesII
+      status: proved
+      note: "Compared in trees-ii/comparator.json. Separated threshold and corrected jump scale and indicator."
+    - source: "Example 5.1"
+      lean: BiconditionedTreesMaps.example_5_1
+      module: BiconditionedTreesMaps.Statements.Maps
+      status: proved
+      note: "Compared in maps/comparator.json."
+    - source: "Theorem 5.2 (i)"
+      lean: BiconditionedTreesMaps.theorem_5_2_i
+      module: BiconditionedTreesMaps.Statements.Maps
+      status: proved
+      note: "Compared in maps/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Theorem 5.2 (ii)"
+      lean: BiconditionedTreesMaps.theorem_5_2_ii
+      module: BiconditionedTreesMaps.Statements.Maps
+      status: proved
+      note: "Compared in maps/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Theorem 5.2 (iii)"
+      lean: BiconditionedTreesMaps.theorem_5_2_iii
+      module: BiconditionedTreesMaps.Statements.Maps
+      status: proved
+      note: "Compared in maps/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Example 5.3"
+      lean: BiconditionedTreesMaps.example_5_3
+      module: BiconditionedTreesMaps.Statements.MapsII
+      status: proved
+      note: "Compared in stable-weights/comparator.json. Corrected norming and separate endpoint polynomial."
+    - source: "Theorem 5.4 (i)"
+      lean: BiconditionedTreesMaps.theorem_5_4_i
+      module: BiconditionedTreesMaps.Statements.MapsII
+      status: proved
+      note: "Compared in maps-ii/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Theorem 5.4 (ii)"
+      lean: BiconditionedTreesMaps.theorem_5_4_ii
+      module: BiconditionedTreesMaps.Statements.MapsII
+      status: proved
+      note: "Compared in maps-ii/comparator.json. Assumes MapInvariancePrinciple."
+    - source: "Theorem 5.4 (iii)"
+      lean: BiconditionedTreesMaps.theorem_5_4_iii
+      module: BiconditionedTreesMaps.Statements.MapsII
+      status: proved
+      note: "Compared in maps-ii/comparator.json. Corrected threshold and CRT distance scale. Assumes MapInvariancePrinciple."
+    - source: "Theorem 5.5"
+      lean: BiconditionedTreesMaps.theorem_5_5
+      module: BiconditionedTreesMaps.Statements.MapsII
+      status: proved
+      note: "Compared in maps-ii/comparator.json. Tightness and exclusion of convergence to a deterministic space. Assumes MapInvariancePrinciple."
+    - source: "Proposition A.1"
+      lean: BiconditionedTreesMaps.proposition_A_1
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Proposition A.2"
+      lean: BiconditionedTreesMaps.proposition_A_2
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Proposition A.3"
+      lean: BiconditionedTreesMaps.proposition_A_3
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Proposition A.4"
+      lean: BiconditionedTreesMaps.proposition_A_4
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."
+    - source: "Proposition A.5"
+      lean: BiconditionedTreesMaps.proposition_A_5
+      module: BiconditionedTreesMaps.Statements.Walks
+      status: proved
+      note: "Compared in comparator.json."

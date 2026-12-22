@@ -1,0 +1,67 @@
+name = "biconditioned_trees_maps"
+version = "0.1.0"
+defaultTargets = ["BiconditionedTreesMaps"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4.git"
+# Mathlib v4.35.0
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "bgw"
+git = "https://github.com/igor-kortchemski/random-trees-lean.git"
+# random-trees-lean v1.1.2
+rev = "2c870a62a4ce3c51a451342f7d4431b7d3a559c1"
+
+[[lean_lib]]
+name = "BiconditionedTreesMaps"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallenge"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolution"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeMaps"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionMaps"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeBridges"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionBridges"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionShared"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeWalksII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionWalksII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeTreesII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionTreesII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeMapsII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionMapsII"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeStableWeights"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionStableWeights"

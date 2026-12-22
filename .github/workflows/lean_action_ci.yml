@@ -1,0 +1,89 @@
+name: Lean build and axiom check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+          tool-cache: false
+      - uses: leanprover/lean-action@bd5cb0b830eda614ce3fc186d8429b9409b16c47
+        with:
+          build: 'true'
+          use-mathlib-cache: 'true'
+          test: 'false'
+          lint: 'false'
+      - name: Build the library and all Solutions with warnings as errors
+        run: >-
+          lake build --wfail BiconditionedTreesMaps
+          BiconditionedTreesMapsSolution
+          BiconditionedTreesMapsSolutionBridges
+          BiconditionedTreesMapsSolutionMaps
+          BiconditionedTreesMapsSolutionWalksII
+          BiconditionedTreesMapsSolutionTreesII
+          BiconditionedTreesMapsSolutionMapsII
+          BiconditionedTreesMapsSolutionStableWeights
+      - name: Elaborate all Challenges with their deliberate holes
+        run: >-
+          lake build
+          BiconditionedTreesMapsChallenge
+          BiconditionedTreesMapsChallengeBridges
+          BiconditionedTreesMapsChallengeMaps
+          BiconditionedTreesMapsChallengeWalksII
+          BiconditionedTreesMapsChallengeTreesII
+          BiconditionedTreesMapsChallengeMapsII
+          BiconditionedTreesMapsChallengeStableWeights
+      - name: Check the axioms of the 40 paper declarations
+        run: |
+          set -euo pipefail
+          names="
+            example_5_1 theorem_5_2_i theorem_5_2_ii theorem_5_2_iii theorem_1_2
+            example_5_3 theorem_5_4_i theorem_5_4_ii theorem_5_4_iii theorem_5_5
+            lemma_4_1 lemma_4_2 theorem_4_3_ii theorem_4_3_i theorem_4_3_iii
+            theorem_4_4_i theorem_4_4_ii theorem_4_4_iii theorem_1_1_i theorem_1_1_ii
+            theorem_1_1_iii theorem_2_4 lemma_3_1_i lemma_3_1_ii theorem_3_2_ii
+            theorem_3_2_iii theorem_3_3_i theorem_3_3_ii proposition_A_1 proposition_A_2
+            proposition_A_3 proposition_A_4 proposition_A_5 lemma_2_2_i lemma_2_2_ii
+            theorem_3_2_i proposition_3_4 proposition_3_5 proposition_3_6 theorem_3_3_iii
+            "
+          {
+            echo 'import BiconditionedTreesMaps'
+            for name in $names; do echo "#print axioms BiconditionedTreesMaps.$name"; done
+          } > "$RUNNER_TEMP/Axioms.lean"
+          lake env lean "$RUNNER_TEMP/Axioms.lean" 2>&1 | tee "$RUNNER_TEMP/axioms.log"
+          python3 -I - "$RUNNER_TEMP/axioms.log" $names <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          expected = {f"BiconditionedTreesMaps.{name}" for name in sys.argv[2:]}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          output = Path(sys.argv[1]).read_text(encoding="utf-8")
+          found = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", output)
+          found += [(name, "") for name in re.findall(r"'([^']+)' does not depend on any axioms", output)]
+          reported = {name for name, _ in found}
+          bad = {name: axioms for name, axioms in found
+                 if {a.strip() for a in axioms.split(",") if a.strip()} - allowed}
+          if len(expected) != 40 or len(found) != 40 or reported != expected or bad:
+              sys.exit(f"Expected 40 distinct declarations, got {len(found)} reports. "
+                       f"Missing: {sorted(expected - reported)}. Extra: {sorted(reported - expected)}. "
+                       f"Unexpected axioms: {bad}")
+          print(f"All 40 paper declarations use only {sorted(allowed)}")
+          EOF

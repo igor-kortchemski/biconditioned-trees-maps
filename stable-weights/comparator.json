@@ -1,0 +1,15 @@
+{
+  "challenge_module": "BiconditionedTreesMapsChallengeStableWeights",
+  "solution_module": "BiconditionedTreesMapsSolutionStableWeights",
+  "theorem_names": [
+    "BiconditionedTreesMaps.example_5_3",
+    "BiconditionedTreesMaps.weightRadius._proof_1",
+    "BiconditionedTreesMaps.WalkGaussianLLT._proof_1"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

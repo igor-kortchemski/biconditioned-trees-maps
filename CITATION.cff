@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: >-
+  To cite the formalization, cite this repository and identify the commit used.
+  Cite the paper listed under references for the mathematical results.
+title: "Large deviation local limit theorems and limits of biconditioned planar maps: Lean formalization"
+type: software
+authors:
+  - family-names: Kortchemski
+    given-names: Igor
+repository-code: https://github.com/igor-kortchemski/biconditioned-trees-maps
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalization
+  - local limit theorems
+  - conditioned random walks
+  - simply generated trees
+  - bipartite planar maps
+abstract: >-
+  Lean 4 formalization of all 40 numbered statements, excluding remarks, of
+  the published paper by Igor Kortchemski and Cyril Marzouk. The map theorems
+  assume Marzouk's prescribed-degree invariance principle, which characterizes
+  the Brownian sphere law used in the statements. The formalized proofs use
+  only propext, Classical.choice and Quot.sound. Produced with AI assistance.
+references:
+  - type: article
+    title: "Large deviation local limit theorems and limits of biconditioned planar maps"
+    authors:
+      - family-names: Kortchemski
+        given-names: Igor
+      - family-names: Marzouk
+        given-names: Cyril
+    journal: Annals of Applied Probability
+    volume: 33
+    issue: 5
+    year: 2023
+    start: 3755
+    end: 3802
+    doi: 10.1214/22-AAP1906
+    url: https://doi.org/10.1214/22-AAP1906

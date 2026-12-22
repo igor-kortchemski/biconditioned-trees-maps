@@ -1,0 +1,5 @@
+[[lean_lib]]
+name = "BiconditionedTreesMapsChallengeStableWeights"
+
+[[lean_lib]]
+name = "BiconditionedTreesMapsSolutionStableWeights"

@@ -1,0 +1,41 @@
+name: Palomar full mechanical preflight
+
+# Manual verification of a public source commit. Inspect the mechanical report after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Exactly 12 lowercase letters or digits"
+        required: true
+        type: string
+      entry:
+        description: "Entry to verify"
+        required: true
+        type: choice
+        options: [walks, bridges, maps, walks-ii, trees-ii, maps-ii, stable-weights]
+      authorization_relationship:
+        description: "Exact Palomar authorization relationship sentence"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: ${{ !github.event.repository.private }}
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@d066dabad07f4926a9cc6e51c0a69424d3305af0
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: d066dabad07f4926a9cc6e51c0a69424d3305af0
+      request_id: ${{ inputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        ${{ format(
+          '{{"comparator_config_path":{0},"formalization_metadata_path":{1},"authorization_relationship":{2}}}',
+          toJSON(inputs.entry == 'walks' && 'comparator.json' || format('{0}/comparator.json', inputs.entry)),
+          toJSON(inputs.entry == 'walks' && 'formalization.yaml' || format('{0}/formalization.yaml', inputs.entry)),
+          toJSON(inputs.authorization_relationship)
+        ) }}
