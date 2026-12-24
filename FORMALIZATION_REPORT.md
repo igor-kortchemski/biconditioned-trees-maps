@@ -12,7 +12,7 @@ punctured closed disk, where arXiv v3 assumes that it is Δ-analytic.
 [Published version](https://doi.org/10.1214/22-AAP1906) · [arXiv version](https://arxiv.org/abs/2101.01682v3)
 
 The MSC2020 primary codes are 60F05, 60F17 and 05C80. The secondary codes are 60D05 and
-05C05. The arXiv category is math.PR. The export is based on development revision `@@DEV@@`.
+05C05. The arXiv category is math.PR. The export is based on development revision `397ea733445a3dc54d90b0c98f240ac3b13db133`.
 
 ## Map limits
 
@@ -349,11 +349,17 @@ reached by those results. The table counts only the paper declarations.
 
 ## Verification
 
-@@STATUS@@
+**24 December 2026: this version passed local verification: a build of the library and Solutions from a clean clone with the public dependencies, the axiom check of 48 theorems, and, for all eight Comparator entries, the statement comparison and kernel replays with leanchecker and NanoDa. GitHub Actions and the official Palomar preflight have not yet been run on it; the runs of 22 December 2026 concern the previous version, whose map theorems assumed an invariance principle.**
 
 | Check | Evidence |
 | --- | --- |
-@@TABLE@@
+| Statement freeze records | Checked in December 2026 for the 40 declarations and the eight conditional map theorems. |
+| Local statement comparison and permitted axioms | All eight entries passed on 24 December 2026, in the development repository. |
+| Local kernel replay | All eight Solutions passed leanchecker and NanoDa replay in the same development verification. |
+| Library and Solution build | On 24 December 2026 the library and the eight Solutions of commit `57853fe91e9bb47cff98b140c024fc2b4a9255fd` were built from a clean clone, with Mathlib from its cache and the three other libraries compiled from their public repositories, without warnings in this project's modules. Later commits change documentation only. |
+| Challenge elaboration | The eight Challenges were built in the same clone. Their holes are intentional. |
+| Direct axiom check | The CI step's command was run in the same clone. All 48 declarations reported only `propext`, `Classical.choice` and `Quot.sound`. |
+| Static source inspection | All selected names have a declaration line in their Challenge according to the static anchor check. Each Challenge is within 1,000 lines and 100 KiB. |
 
 The local comparison and replay use the development evidence listed above. From a public
 checkout, use the Lake Comparator command in the README or the official Palomar workflow.

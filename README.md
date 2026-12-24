@@ -1,6 +1,6 @@
 # Large deviation local limit theorems and limits of biconditioned planar maps
 
-@@STATUS@@
+**24 December 2026: this version passed local verification: a build of the library and Solutions from a clean clone with the public dependencies, the axiom check of 48 theorems, and, for all eight Comparator entries, the statement comparison and kernel replays with leanchecker and NanoDa. GitHub Actions and the official Palomar preflight have not yet been run on it; the runs of 22 December 2026 concern the previous version, whose map theorems assumed an invariance principle.**
 
 Lean 4 and Mathlib formalization of the paper by Igor Kortchemski and Cyril Marzouk,
 *Annals of Applied Probability* 33(5) (2023), 3755–3802. The formalization follows the published
@@ -79,7 +79,10 @@ the permitted axioms. The separate manual Palomar workflow runs the official ful
 mechanical preflight for a selected entry.
 [CI workflow](.github/workflows/lean_action_ci.yml) · [Palomar workflow](.github/workflows/palomar.yml)
 
-@@VERIFY@@
+On 24 December 2026 this version was built from a clean clone, with the dependencies fetched
+from their public repositories. All 48 theorems reported only the permitted axioms, and all
+eight entries passed the local comparison and kernel replays.
+[Verification record and axiom check](FORMALIZATION_REPORT.md#verification)
 
 ## How it was made
 

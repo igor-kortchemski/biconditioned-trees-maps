@@ -134,4 +134,8 @@ review:
     review of the proofs is claimed. On 24 December 2026 Igor Kortchemski approved the eight map
     statements without the invariance principle (Theorems 1.2, 5.2, 5.4 and 5.5), after a review by
     Astra and before proof work.
-@@YAMLSTATUS@@
+    On 24 December 2026 this version passed local verification: a build of the library and
+    Solutions from a clean clone with the public dependencies, the axiom check of the 40 paper
+    declarations and the eight conditional map theorems, and, for all eight entries, the statement
+    comparison and replays with leanchecker and NanoDa. GitHub Actions and the official Palomar
+    preflight have not yet been run on it.
