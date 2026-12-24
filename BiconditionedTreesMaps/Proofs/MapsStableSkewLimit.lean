@@ -99,20 +99,20 @@ theorem boltzmann_rescaled_diameter_tail {n K : ℕ → ℕ}
 
 end MapsStable
 
-/-- Theorem 5.5. -/
-theorem theorem_5_5_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
-    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+/-- Theorem 5.5, from the tightness of the rescaled maps. -/
+theorem theorem_5_5_of_tight (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (_hα : α < 2) (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
     (_stable : BoundaryStableStep b.law α L) (_norming : StableNorming b.law α L r)
-    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop (𝓝 lam)) :
+    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop (𝓝 lam))
+    (_hTight : (∀ᶠ j in atTop, 0 < r (n j)) ∧ IsTightMeasureSet (Set.range fun j =>
+      (boltzmannMapLaw q (n j) (K j) (Real.sqrt (r (n j)))⁻¹ : Measure MeasuredGHSpace.{0}))) :
     let laws := fun j => boltzmannMapLaw q (n j) (K j) (Real.sqrt (r (n j)))⁻¹
     (∀ᶠ j in atTop, 0 < r (n j)) ∧
       IsTightMeasureSet (Set.range fun j => (laws j : Measure MeasuredGHSpace.{0})) ∧
         ∀ X : MeasuredGHSpace.{0}, ¬ Tendsto laws atTop (𝓝 (diracProba X)) := by
   intro laws
-  obtain ⟨hpos, htight⟩ :=
-    stable_boltzmann_tight B _hIP q n K _setup ρ b α _hα L r lam _stable _norming _drift
+  obtain ⟨hpos, htight⟩ := _hTight
   refine ⟨hpos, htight, not_tendsto_diracProba_of_diameterTail laws ?_⟩
   intro R hR
   obtain ⟨J, hJ⟩ := eventually_atTop.mp (_setup.compatible.and
@@ -138,5 +138,19 @@ theorem theorem_5_5_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   refine ⟨p', hp', Eventually.frequently ?_⟩
   rw [← map_add_atTop_eq_nat J]
   exact hpTail
+
+/-- Theorem 5.5. -/
+theorem theorem_5_5_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
+    (α : ℝ) (_hα : α < 2) (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
+    (_stable : BoundaryStableStep b.law α L) (_norming : StableNorming b.law α L r)
+    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop (𝓝 lam)) :
+    let laws := fun j => boltzmannMapLaw q (n j) (K j) (Real.sqrt (r (n j)))⁻¹
+    (∀ᶠ j in atTop, 0 < r (n j)) ∧
+      IsTightMeasureSet (Set.range fun j => (laws j : Measure MeasuredGHSpace.{0})) ∧
+        ∀ X : MeasuredGHSpace.{0}, ¬ Tendsto laws atTop (𝓝 (diracProba X)) :=
+  theorem_5_5_of_tight q n K _setup ρ b α _hα L r lam _stable _norming _drift
+    (stable_boltzmann_tight B _hIP q n K _setup ρ b α _hα L r lam _stable _norming _drift)
 
 end BiconditionedTreesMaps

@@ -1,6 +1,7 @@
 module
 
 public import BiconditionedTreesMaps.Statements.Maps
+public import BiconditionedTreesMaps.Statements.MapsUnconditional
 public import BiconditionedTreesMapsSolutionShared
 
 public section

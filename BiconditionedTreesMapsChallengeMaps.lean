@@ -1,33 +1,39 @@
-/- Portions from random-trees-lean, copyright (c) 2026 Igor Kortchemski.
-Released under the Apache 2.0 license. -/
+/-
+Portions from random-trees-lean, copyright (c) 2026 Igor Kortchemski.
+Copyright (c) 2026 Igor Kortchemski; excerpts on Brownian motion: copyright (c) 2023, 2025 Rémy Degenne.
+Released under the Apache 2.0 license as described in the file LICENSE.
+Authors: Igor Kortchemski; for the excerpts, Rémy Degenne and Peter Pfaffelhuber
+-/
 module
 
 public import Mathlib
+import all Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
-Rooted bipartite maps are encoded by dart permutations modulo relabelling.
-Boltzmann weights are products over face half-degrees. The laws use the
-whole vertex metric space with uniform mass and the GHP topology.
-`MapInvariancePrinciple` is an explicit hypothesis supplying Marzouk's
-prescribed-degree limit results. Its sphere field characterizes the Brownian
-sphere parameter, since quadrangulations with boundary length four meet its
-premises and their laws have at most one limit.
+The statements and their numbers are those of the published paper: Igor Kortchemski and
+Cyril Marzouk, Ann. Appl. Probab. 33(5) (2023), 3755–3802. In particular Theorem
+5.2 (iii) assumes boundedness away from the singularity, where arXiv version 3 differs.
 
-Four definition holes are pinned by compared characterizations.
-Every measured-space class has a representative. `dist_toMeasuredGHSpace`
-fixes its GHP distances by the common-embedding infimum. `metricSpace_dist` fixes the metric for each connectedness
-witness by shortest-path distance. `dist_point` fixes the coding pseudometric
-using the path values and the interval minimum. In each case the distance
-determines the entire (pseudo)metric structure by extensionality.
-`maps_law_eq_iff` fixes all finite-dimensional Gaussian marginals by their means
-and covariances. Evaluation cylinders generate the continuous-path Borel
-σ-algebra, so those marginals determine the Brownian bridge law.
+Rooted bipartite maps are encoded by dart permutations modulo relabelling.
+Boltzmann weights are products over face half-degrees, and generating functions
+encode the offspring weights. The laws use the whole vertex metric space with
+uniform mass and the GHP topology. Example 5.1 gives the explicit formulas for
+unit face weights; Theorems 1.2 and 5.2 give convergence to the Brownian sphere of
+the library `BrownianMap` without an invariance principle.
+
+Three definitions are left as holes and determined by selected theorems: the GHP
+pseudometric (`dist_toMeasuredGHSpace`, an infimum over common isometric embeddings),
+the path metric of a connected graph (`metricSpace_dist`) and the Brownian bridge law
+(`maps_law_eq_iff`, by its Gaussian marginals, means and covariances). The Brownian sphere is
+coded by a law `E` with `IsLabelledExcursionLaw E` (a Brownian excursion with its Brownian
+labels); `existsUnique_isLabelledExcursionLaw` states that there is exactly one such law.
+The holes marked "construction hole" are proofs used inside its definition.
 -/
 
 @[expose] public section
+set_option autoImplicit false
 noncomputable section
 universe u
-set_option autoImplicit false
 set_option warn.sorry false
 set_option linter.auxLemma false
 set_option backward.privateInPublic true
@@ -118,19 +124,6 @@ def RawOrientedRootedMapIso {m : ℕ} (R S : RawOrientedRootedMap m) : Prop :=
     (_hα : ∀ d, e (R.rotation.edge d) = S.rotation.edge (e d))
     (_hσ : ∀ d, e (R.rotation.vertex d) = S.rotation.vertex (e d)),
     e R.rootDart = S.rootDart
-theorem rawOrientedRootedMapIso_equivalence (m : ℕ) :
-    Equivalence (@RawOrientedRootedMapIso m) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro R; exact ⟨Equiv.refl _, fun _ => rfl, fun _ => rfl, rfl⟩
-  · rintro R S ⟨e, hα, hσ, hr⟩; have hα' : ∀ d, e.symm (S.rotation.edge d) = R.rotation.edge (e.symm d) := by
-      intro d; apply e.injective; simpa using (hα (e.symm d)).symm
-    have hσ' : ∀ d, e.symm (S.rotation.vertex d) = R.rotation.vertex (e.symm d) := by
-      intro d; apply e.injective; simpa using (hσ (e.symm d)).symm
-    exact ⟨e.symm, hα', hσ', by apply e.injective; simpa using hr.symm⟩
-  · rintro R S T ⟨e, hα, hσ, hr⟩ ⟨e', hα', hσ', hr'⟩; refine ⟨e.trans e', ?_, ?_, ?_⟩
-    · intro d; simp only [Equiv.trans_apply, hα, hα']
-    · intro d; simp only [Equiv.trans_apply, hσ, hσ']
-    · simp only [Equiv.trans_apply, hr, hr']
 namespace OrientedRootedBipartiteMap
 /-- An oriented rooted isomorphism in terms of commuting darts and the root. -/
 theorem rawOrientedRootedMapIso_iff {m : ℕ} {R S : RawOrientedRootedMap m} :
@@ -142,32 +135,13 @@ theorem rawOrientedRootedMapIso_iff {m : ℕ} {R S : RawOrientedRootedMap m} :
   · rintro ⟨e, hα, hσ, hr⟩; exact ⟨e, hα, hσ, hr⟩
   · rintro ⟨e, hα, hσ, hr⟩; exact ⟨e, hα, hσ, hr⟩
 end OrientedRootedBipartiteMap
-theorem finite_rawOrientedRootedMap (m : ℕ) : Finite (RawOrientedRootedMap m) := by
-  let _ : Finite (BDGJSRotationSystem m) :=
-    Finite.of_injective (fun R => (R.edge, R.vertex)) (by
-      intro R S h; have he := congrArg Prod.fst h; have hv := congrArg Prod.snd h; cases R; cases S; cases he; cases hv
-      rfl)
-  let E : RawOrientedRootedMap m ≃ BDGJSRotationSystem m × Fin (2 * m) :=
-    { toFun := fun R => (R.rotation, R.rootDart)
-      invFun := fun x => { rotation := x.1, rootDart := x.2 }
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  exact Finite.of_equiv _ E.symm
 /-- The cardinality of one face orbit, counted with corner multiplicity. -/
 def faceDegree {m : ℕ} {R : BDGJSRotationSystem m} (f : OrbitClass (facePerm R)) : ℕ := Nat.card {d // orbit (facePerm R) d = f}
-/-- The degree of a face is the number of darts in its face orbit. -/
-theorem faceDegree_eq_natCard_orbit {m : ℕ} {R : BDGJSRotationSystem m} (f : OrbitClass (facePerm R)) :
-    faceDegree f = Nat.card {d : Fin (2 * m) // orbit (facePerm R) d = f} := by rw [faceDegree]
 end BGW.RandomMaps
 namespace BGW.MetricMeasure
 variable {X Y : Type u} [MetricSpace X] [MeasurableSpace X] [MetricSpace Y] [MeasurableSpace Y]
-/-- The costs of all common ambient realizations in the same universe, with their Borel measurable structures and isometric embeddings
-of the whole carriers. The compactness and Borel assumptions are not used by the formula; they fix its domain. Compactness of both
-carriers, together with their nonemptiness (automatic for the carriers of probability measures, as in `CompactMeasuredSpace`), makes
-the Hausdorff distance between the embedded carriers finite. Compactness alone does not exclude an empty carrier facing a nonempty one,
-in which case Mathlib's real `hausdorffDist` takes its default value `0`. The Borel assumptions make the isometric embeddings
-measurable, so that the pushforward measures in the Lévy–Prokhorov term are meaningful (`Measure.map` of a non-measurable map is `0`);
-they play no role in the finiteness of the Hausdorff term. -/
+/-- The set of sums of the Hausdorff and Lévy–Prokhorov costs over common isometric embeddings. The compactness and Borel
+assumptions do not enter the formula; they make the Hausdorff distance finite and the embeddings measurable. -/
 @[nolint unusedArguments]
 def ghpCosts [CompactSpace X] [BorelSpace X] [CompactSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set ℝ :=
   {r | ∃ Z : Type u, ∃ m : MetricSpace Z,
@@ -214,12 +188,6 @@ def of (X : Type u) [MetricSpace X] [Nonempty X] [CompactSpace X]
 /-- The GHP infimum on represented spaces. -/
 noncomputable def distance (X Y : CompactMeasuredSpace.{u}) : ℝ := ghpDistance (X.law : Measure X) (Y.law : Measure Y)
 end CompactMeasuredSpace
-/-- A compact metric probability space together with one distinguished point. -/
-structure RootedCompactMeasuredSpace where
-  /-- The underlying compact metric probability space. -/
-  space : CompactMeasuredSpace.{u}
-  /-- The distinguished point of the whole carrier, with no support requirement. -/
-  root : space
 namespace CompactMeasuredSpace
 /-- Measure-preserving isometry of the whole compact space. Null-measure points are retained, unlike a quotient identifying only the
 measure supports. -/
@@ -254,47 +222,7 @@ instance instBorelSpace : BorelSpace MeasuredGHSpace.{u} := ⟨rfl⟩
 /-- Distances in the quotient are literally the original ambient infima. -/
 theorem dist_toMeasuredGHSpace (X Y : CompactMeasuredSpace.{u}) :
     dist (toMeasuredGHSpace X) (toMeasuredGHSpace Y) = CompactMeasuredSpace.distance X Y := by sorry
-/-- Equality in this quotient means whole-space measured isometry, including points outside the measure support. -/
-theorem toMeasuredGHSpace_eq_iff (X Y : CompactMeasuredSpace.{u}) :
-    toMeasuredGHSpace X = toMeasuredGHSpace Y ↔ CompactMeasuredSpace.MeasuredIsometry X Y := Quotient.eq
 end MeasuredGHSpace
-namespace RootedCompactMeasuredSpace
-/-- A whole-carrier isometry preserving the measure and the distinguished point. -/
-def MeasuredIsometry (X Y : RootedCompactMeasuredSpace.{u}) : Prop :=
-  ∃ e : X.space ≃ᵢ Y.space,
-    (X.space.law : Measure X.space).map e = (Y.space.law : Measure Y.space) ∧
-      e X.root = Y.root
-theorem measuredIsometry_refl (X : RootedCompactMeasuredSpace.{u}) :
-    MeasuredIsometry X X := ⟨IsometryEquiv.refl X.space, Measure.map_id, rfl⟩
-theorem measuredIsometry_symm {X Y : RootedCompactMeasuredSpace.{u}}
-    (h : MeasuredIsometry X Y) : MeasuredIsometry Y X := by
-  obtain ⟨e, he, hroot⟩ := h; refine ⟨e.symm, ?_, ?_⟩
-  · rw [← he, Measure.map_map e.symm.continuous.measurable e.continuous.measurable]
-    simp only [Function.comp_def, e.symm_apply_apply, Measure.map_id']
-  · rw [← hroot, e.symm_apply_apply]
-theorem measuredIsometry_trans {X Y Z : RootedCompactMeasuredSpace.{u}}
-    (hXY : MeasuredIsometry X Y) (hYZ : MeasuredIsometry Y Z) :
-    MeasuredIsometry X Z := by
-  obtain ⟨e, he, heroot⟩ := hXY; obtain ⟨f, hf, hfroot⟩ := hYZ; refine ⟨e.trans f, ?_, ?_⟩
-  · change (X.space.law : Measure X.space).map (f ∘ e) = _
-    rw [← Measure.map_map f.continuous.measurable e.continuous.measurable, he, hf]
-  · change f (e X.root) = Z.root; rw [heroot, hfroot]
-/-- Root- and measure-preserving isometry is the equivalence relation used for the quotient. -/
-def measuredIsometrySetoid : Setoid RootedCompactMeasuredSpace.{u} where
-  r := MeasuredIsometry
-  iseqv := ⟨measuredIsometry_refl, measuredIsometry_symm, measuredIsometry_trans⟩
-end RootedCompactMeasuredSpace
-/-- Rooted compact metric probability spaces modulo whole-carrier measured rooted isometry. -/
-def RootedMeasuredGHSpace : Type (u + 1) := Quotient RootedCompactMeasuredSpace.measuredIsometrySetoid.{u}
-/-- Take the class under whole-carrier isometries preserving the root and measure. -/
-def toRootedMeasuredGHSpace (X : RootedCompactMeasuredSpace.{u}) : RootedMeasuredGHSpace.{u} :=
-  Quotient.mk RootedCompactMeasuredSpace.measuredIsometrySetoid X
-namespace RootedMeasuredGHSpace
-/-- Forget the root while keeping the whole compact measured space. -/
-def forgetRoot : RootedMeasuredGHSpace.{u} → MeasuredGHSpace.{u} :=
-  Quotient.lift (fun X : RootedCompactMeasuredSpace.{u} ↦ toMeasuredGHSpace X.space) (by
-    intro X Y h; obtain ⟨e, he, -⟩ := h; exact Quotient.sound ⟨e, he⟩)
-end RootedMeasuredGHSpace
 /-- A carrier whose distances are multiplied by one fixed positive real number. -/
 def ScaledMetric (_c : Set.Ioi (0 : ℝ)) (X : Type u) : Type u := X
 namespace ScaledMetric
@@ -421,10 +349,7 @@ def mapOrbitEquiv {D : Type*} {f g : Equiv.Perm D}
   exact Quotient.congr e hcycle
 
 /-- The oriented rooted isomorphism relation of BGW is an equivalence. -/
-theorem mapsRootedIso_equivalence (m : ℕ) : Equivalence (@RawOrientedRootedMapIso m) := rawOrientedRootedMapIso_equivalence m
--- These BGW bodies are hidden when the development imports them. Ignore the
--- local height of the rooted-map relation when Lean computes the setoid height,
--- and the local height of faceDegree when it computes the face statistics' heights.
+theorem mapsRootedIso_equivalence (m : ℕ) : Equivalence (@RawOrientedRootedMapIso m) := by sorry
 run_cmd Lean.modifyEnv fun env =>
   let env := Lean.setDefHeightOverride env `BGW.RandomMaps.RawOrientedRootedMapIso 0
   Lean.setDefHeightOverride env `BGW.RandomMaps.faceDegree 0
@@ -442,9 +367,7 @@ theorem mapsRawVertexCount_iso {m : ℕ} {R S : RawOrientedRootedMap m}
 def mapsVertexCount {m : ℕ} : MapsRootedMap m → ℕ :=
   MapsRootedMap.elim (fun R => mapsRawVertexCount R.rotation) (fun _ _ => mapsRawVertexCount_iso)
 abbrev MapsRootedCell (n K : ℕ) := {M : MapsRootedMap (n - 1) // mapsVertexCount M = K + 1}
-theorem mapsRootedFinite (m : ℕ) : Finite (MapsRootedMap m) :=
-  letI := finite_rawOrientedRootedMap m
-  Quotient.finite _
+theorem mapsRootedFinite (m : ℕ) : Finite (MapsRootedMap m) := by sorry
 instance mapsRootedCellFintype (n K : ℕ) : Fintype (MapsRootedCell n K) :=
   letI := mapsRootedFinite (n - 1)
   Fintype.ofFinite _
@@ -475,52 +398,11 @@ def mapsRotationGraph {m : ℕ} (R : BDGJSRotationSystem m) : SimpleGraph (Orbit
   Adj := mapsRotationAdj R
   symm := mapsRotationAdj_symm R
   loopless := mapsRotationAdj_irrefl R
-/-- The face permutation is edge reversal followed by vertex rotation. -/
-theorem mapsFacePerm_eq {m : ℕ} (R : BDGJSRotationSystem m) :
-    facePerm R = R.edge.trans R.vertex := rfl
-/-- Reachability in the rotation graph, mirroring the connectedness lemma in `BGW.RandomMaps.LabelledMobileAuxContour`. -/
-theorem mapsRotationGraph_connected {m : ℕ} (R : BDGJSRotationSystem m) : (mapsRotationGraph R).Connected := by
-  cases m with
-  | zero =>
-    have emptyOrbit (f : Equiv.Perm (Fin 0)) : IsEmpty (OrbitClass f) :=
-      ⟨fun q => Quotient.inductionOn q (fun d => Fin.elim0 d)⟩
-    have h := R.genus_zero; have hvc : Nat.card (OrbitClass R.vertex) = 0 := @Nat.card_of_isEmpty _ (emptyOrbit R.vertex)
-    have hfc : Nat.card (OrbitClass (facePerm R)) = 0 := @Nat.card_of_isEmpty _ (emptyOrbit (facePerm R))
-    rw [← mapsFacePerm_eq, hvc, hfc] at h; omega
-  | succ m =>
-    let root : Fin (2 * (m + 1)) := ⟨0, by omega⟩; refine { nonempty := ⟨orbit R.vertex root⟩, preconnected := ?_ }
-    intro v w; refine Quotient.inductionOn₂ v w ?_
-    intro d e
-    obtain ⟨gs, hgs, hd⟩ := R.connected d e; have hstep (g : Equiv.Perm (Fin (2 * (m + 1)))) (hg : g ∈ gs)
-        (x : Fin (2 * (m + 1))) :
-        (mapsRotationGraph R).Reachable (orbit R.vertex x)
-          (orbit R.vertex (g x)) := by
-      rcases hgs g hg with rfl | rfl | rfl | rfl
-      · exact (show (mapsRotationGraph R).Adj _ _ from ⟨x, rfl, rfl⟩).reachable
-      · have ha : (mapsRotationGraph R).Adj (orbit R.vertex (R.edge.symm x))
-            (orbit R.vertex x) :=
-          ⟨R.edge.symm x, rfl, by rw [R.edge.apply_symm_apply]⟩
-        exact ha.reachable.symm
-      · rw [show orbit R.vertex (R.vertex x) = orbit R.vertex x from
-          Quotient.sound (R.vertex.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl _ x))]
-      · rw [show orbit R.vertex (R.vertex.symm x) = orbit R.vertex x from
-          Quotient.sound (R.vertex.sameCycle_symm_apply_left.mpr (Equiv.Perm.SameCycle.refl _ x))]
-    have hreach : ∀ (l : List (Equiv.Perm (Fin (2 * (m + 1))))), l ⊆ gs →
-        ∀ x : Fin (2 * (m + 1)), (mapsRotationGraph R).Reachable
-          (orbit R.vertex x)
-          (orbit R.vertex (l.foldl (fun x g => g x) x)) := by
-      intro l
-      induction l with
-      | nil => intro hl x; exact .rfl
-      | cons g l ih =>
-        intro hl x; exact (hstep g (hl (List.mem_cons_self)) x).trans
-          (ih (fun a ha => hl (List.mem_cons_of_mem g ha)) (g x))
-    rw [← hd]; exact hreach gs (fun _ h => h) d
 theorem mapsRawVertexNonempty {m : ℕ} (R : RawOrientedRootedMap m) :
     Nonempty (OrbitClass R.rotation.vertex) := ⟨orbit R.rotation.vertex R.rootDart⟩
 /-- The vertex graph of the raw map is connected. -/
 theorem mapsRawConnected {m : ℕ} (R : RawOrientedRootedMap m) :
-    (mapsRotationGraph R.rotation).Connected := mapsRotationGraph_connected R.rotation
+    (mapsRotationGraph R.rotation).Connected := by sorry
 @[instance_reducible] def mapsRawVertexMetric {m : ℕ} (R : RawOrientedRootedMap m) :
     MetricSpace (OrbitClass R.rotation.vertex) := SimpleGraph.Connected.metricSpace (mapsRawConnected R)
 theorem mapsRawVertexFinite {m : ℕ} (R : RawOrientedRootedMap m) :
@@ -549,45 +431,8 @@ def rawMapSpace {m : ℕ} (R : RawOrientedRootedMap m) : CompactMeasuredSpace.{0
   @CompactMeasuredSpace.of V mapsVertexMetric mapsVertexNonempty mapsVertexCompact
     mapsVertexMeasurable mapsVertexBorel
     (@pmfLaw V mapsVertexMeasurable (@uniformPMF V mapsVertexFintype mapsVertexNonempty))
-private def mapsGraphIso {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2*m) ≃ Fin (2*m))
-    (ha : ∀ d, e (R.edge d) = S.edge (e d)) (hv : ∀ d, e (R.vertex d) = S.vertex (e d)) :
-    mapsRotationGraph R ≃g mapsRotationGraph S := by
-  let E := mapOrbitEquiv e hv; refine ⟨E, fun {a b} => ?_⟩; constructor
-  · rintro ⟨d, hd, hd'⟩; refine ⟨e.symm d, E.injective ?_, E.injective ?_⟩
-    · change orbit S.vertex (e (e.symm d)) = E a; simpa using hd
-    · change orbit S.vertex (e (R.edge (e.symm d))) = E b; simpa [ha] using hd'
-  · rintro ⟨d, rfl, rfl⟩; refine ⟨e d, rfl, ?_⟩; change orbit S.vertex (S.edge (e d)) = orbit S.vertex (e (R.edge d))
-    rw [ha]
-private theorem mapsDist_le {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (hG : G.Connected) (e : G ≃g H) (u v : V) : H.dist (e u) (e v) ≤ G.dist u v := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v; simpa [hp] using SimpleGraph.dist_le (p.map e.toHom)
-private theorem rawMapSpace_iso {m : ℕ} {R S : RawOrientedRootedMap m}
-    (h : RawOrientedRootedMapIso R S) : (rawMapSpace R).MeasuredIsometry (rawMapSpace S) := by
-  obtain ⟨e, he, hv, _⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h; let F := mapsGraphIso e he hv
-  let I : rawMapSpace R ≃ᵢ rawMapSpace S :=
-    ⟨F.toEquiv, Isometry.of_dist_eq fun a b => by
-      change ((mapsRotationGraph S.rotation).dist (F a) (F b) : ℝ) =
-        ((mapsRotationGraph R.rotation).dist a b : ℝ)
-      exact_mod_cast le_antisymm (mapsDist_le (mapsRotationGraph_connected _) F a b)
-        (by
-          have hback := mapsDist_le (mapsRotationGraph_connected _) F.symm (F a) (F b)
-          rw [show F.symm (F a) = a from F.toEquiv.symm_apply_apply a,
-            show F.symm (F b) = b from F.toEquiv.symm_apply_apply b] at hback
-          exact hback)⟩
-  refine ⟨I, ?_⟩; let _ : Fintype (rawMapSpace R) := Fintype.ofFinite (OrbitClass R.rotation.vertex)
-  let _ : Fintype (rawMapSpace S) := Fintype.ofFinite (OrbitClass S.rotation.vertex)
-  change Measure.map I (pmfLaw uniformPMF : ProbabilityMeasure (rawMapSpace R)).val =
-    (pmfLaw uniformPMF : ProbabilityMeasure (rawMapSpace S)).val
-  rw [pmfLaw, pmfLaw, PMF.toMeasure_map _ _ I.continuous.measurable]; congr 1
-  ext b
-  rw [PMF.map_apply, tsum_fintype, Finset.sum_eq_single (I.symm b)]
-  · rw [ite_eq_left (I.apply_symm_apply b).symm, uniformPMF_apply, uniformPMF_apply,
-      Fintype.card_congr I.toEquiv]
-  · intro a _ ha; exact ite_eq_right (fun hab => ha (I.injective (hab.symm.trans (I.apply_symm_apply b).symm)))
-  · simp
 theorem rawMapSpace_eq_of_iso {m : ℕ} (R S : RawOrientedRootedMap m) (h : RawOrientedRootedMapIso R S) :
-    toMeasuredGHSpace (rawMapSpace R) = toMeasuredGHSpace (rawMapSpace S) :=
-  (MeasuredGHSpace.toMeasuredGHSpace_eq_iff _ _).mpr (rawMapSpace_iso h)
+    toMeasuredGHSpace (rawMapSpace R) = toMeasuredGHSpace (rawMapSpace S) := by sorry
 /-- The whole vertex set with graph distance and uniform vertex probability. -/
 def mapSpace {m : ℕ} : MapsRootedMap m → MeasuredGHSpace.{0} :=
   MapsRootedMap.elim (fun R => toMeasuredGHSpace (rawMapSpace R))
@@ -599,43 +444,14 @@ def rawHalfDegrees {m : ℕ} (R : BDGJSRotationSystem m) : Multiset ℕ :=
   letI _mapsFaceFinite := mapsRawFaceFinite R
   letI mapsFaceFintype : Fintype (OrbitClass (facePerm R)) := Fintype.ofFinite _
   (@Finset.univ _ mapsFaceFintype).val.map (fun f => faceDegree f / 2)
-private theorem mapsFacePerm_conj {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2 * m) ≃ Fin (2 * m))
-    (ha : ∀ d, e (R.edge d) = S.edge (e d)) (hv : ∀ d, e (R.vertex d) = S.vertex (e d)) :
-    ∀ d, e (facePerm R d) = facePerm S (e d) := by
-  intro d; simp [mapsFacePerm_eq, ha, hv]
-private theorem mapsFaceDegree_conj {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2 * m) ≃ Fin (2 * m))
-    (hf : ∀ d, e (facePerm R d) = facePerm S (e d)) (f : OrbitClass (facePerm R)) :
-    faceDegree f = faceDegree (mapOrbitEquiv e hf f) := by
-  rw [faceDegree_eq_natCard_orbit, faceDegree_eq_natCard_orbit]; apply Nat.card_congr (e.subtypeEquiv ?_); intro d
-  let E := mapOrbitEquiv e hf; change orbit (facePerm R) d = f ↔ E (orbit (facePerm R) d) = E f
-  exact E.injective.eq_iff.symm
 theorem rawHalfDegrees_iso {m : ℕ} {R S : RawOrientedRootedMap m}
-    (h : RawOrientedRootedMapIso R S) : rawHalfDegrees R.rotation = rawHalfDegrees S.rotation := by
-  obtain ⟨e, ha, hv, _⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h
-  let hf := mapsFacePerm_conj e ha hv; let E := mapOrbitEquiv e hf
-  let _ : Fintype (OrbitClass (facePerm R.rotation)) := Fintype.ofFinite _
-  let _ : Fintype (OrbitClass (facePerm S.rotation)) := Fintype.ofFinite _
-  change (Finset.univ : Finset (OrbitClass (facePerm R.rotation))).val.map _ =
-    (Finset.univ : Finset (OrbitClass (facePerm S.rotation))).val.map _
-  conv_rhs => rw [← Finset.map_univ_equiv E]
-  rw [Finset.map_val, Multiset.map_map]; apply Multiset.map_congr rfl; intro f _
-  exact congrArg (· / 2) (mapsFaceDegree_conj e hf f)
+    (h : RawOrientedRootedMapIso R S) : rawHalfDegrees R.rotation = rawHalfDegrees S.rotation := by sorry
 /-- Half-degrees of all faces, including the face to the right of the root. -/
 def mapHalfDegrees {m : ℕ} : MapsRootedMap m → Multiset ℕ :=
   MapsRootedMap.elim (fun R => rawHalfDegrees R.rotation)
     (fun _ _ => rawHalfDegrees_iso)
 /-- The product over the half-degrees of all faces, mirroring the Boltzmann weight in `BGW.RandomMaps.LabelledMobile`. -/
 def mapFaceWeight (q : ℕ → ℝ≥0) {m : ℕ} (M : MapsRootedMap m) : ℝ≥0 := ((mapHalfDegrees M).map q).prod
-/-- The degree of the face to the right of the root dart, corresponding to `BoundaryMap.perimeter` after
-`OrientedRootedBipartiteMap.toBoundaryMap`. -/
-def mapsRawPerimeter {m : ℕ} (R : RawOrientedRootedMap m) : ℕ := faceDegree (orbit (facePerm R.rotation) (R.rotation.edge R.rootDart))
-/-- Perimeter is unchanged by a root-preserving dart relabelling. -/
-theorem mapsRawPerimeter_iso {m : ℕ} (R S : RawOrientedRootedMap m)
-    (h : RawOrientedRootedMapIso R S) : mapsRawPerimeter R = mapsRawPerimeter S := by
-  obtain ⟨e, ha, hv, hr⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h; unfold mapsRawPerimeter
-  rw [mapsFaceDegree_conj e (mapsFacePerm_conj e ha hv)]
-  change faceDegree (orbit (facePerm S.rotation) (e (R.rotation.edge R.rootDart))) = _; rw [ha, hr]
-def mapsPerimeter {m : ℕ} : MapsRootedMap m → ℕ := MapsRootedMap.elim mapsRawPerimeter mapsRawPerimeter_iso
 def mapPartition (q : ℕ → ℝ≥0) (n K : ℕ) : ℝ≥0 := ∑ M : MapsRootedCell n K, mapFaceWeight q M.1
 /-- Sampling by the Boltzmann weights on a positive-weight size cell. -/
 def boltzmannMapPMF (q : ℕ → ℝ≥0) (n K : ℕ) (h : 0 < mapPartition q n K) :
@@ -659,51 +475,11 @@ def boltzmannMapLaw (q : ℕ → ℝ≥0) (n K : ℕ) (c : ℝ) : MapLaw :=
 def uniformMapWeights : ℕ → ℝ≥0 := fun _ => 1
 /-- The uniform law on rooted maps in the given cell, completed by a point mass at invalid indices. -/
 def uniformMapLaw (n K : ℕ) (c : ℝ) : MapLaw := boltzmannMapLaw uniformMapWeights n K c
-/-- The finite fiber with a prescribed inner-face profile and marked boundary degree. The edge count is the half-perimeter plus the sum
-of inner half-degrees. The vertex count is the edge count minus the inner face count plus one. -/
-abbrev BoundaryMapFiber (p : ℕ) (inner : Multiset ℕ) :=
-  {M : MapsRootedCell (1 + p + inner.sum) (p + inner.sum - inner.card) //
-    mapsPerimeter M.1 = 2 * p ∧ mapHalfDegrees M.1 = p ::ₘ inner}
-/-- A deterministic row of the prescribed-degree model, indexed by its inner-face count. -/
-structure BoundaryRow (m : ℕ) where
-  perimeterHalf : ℕ
-  perimeter_pos : 0 < perimeterHalf
-  inner : Multiset ℕ
-  inner_card : inner.card = m
-  inner_pos : ∀ k ∈ inner, 0 < k
-  nondigon : ∃ k ∈ inner, 2 ≤ k
-  realized : Nonempty (BoundaryMapFiber perimeterHalf inner)
-namespace BoundaryRow
-def sigma {m : ℕ} (a : BoundaryRow m) : ℝ := Real.sqrt (a.inner.map (fun k : ℕ => (k : ℝ) * ((k : ℝ) - 1))).sum
-def delta {m : ℕ} (a : BoundaryRow m) : ℕ := a.inner.sup
-private theorem mapsInnerSum_pos (s : Multiset ℕ) (h : ∀ k ∈ s, 0 < k) (hbig : ∃ k ∈ s, 2 ≤ k) :
-    0 < (s.map (fun k : ℕ => (k : ℝ) * ((k : ℝ) - 1))).sum := by
-  obtain ⟨k, hk, h2⟩ := hbig; obtain ⟨r, rfl⟩ := Multiset.exists_cons_of_mem hk
-  simp only [Multiset.map_cons, Multiset.sum_cons]
-  have hr : 0 ≤ (r.map (fun x : ℕ => (x : ℝ) * ((x : ℝ) - 1))).sum := by
-    apply Multiset.sum_nonneg; intro x hx; obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.mp hx
-    have hjp : (1 : ℝ) ≤ j := by exact_mod_cast h j (Multiset.mem_cons_of_mem hj)
-    exact mul_nonneg (by positivity) (sub_nonneg.mpr hjp)
-  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast h2
-  exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) (by linarith)) hr
-/-- A nondigon makes the inner factorial moment strictly positive. -/
-theorem sigma_pos {m : ℕ} (a : BoundaryRow m) : 0 < a.sigma := Real.sqrt_pos.2 (mapsInnerSum_pos a.inner a.inner_pos a.nondigon)
-def verticesSubOne {m : ℕ} (a : BoundaryRow m) : ℕ := a.perimeterHalf + a.inner.sum - m
-theorem fiberFinite {m : ℕ} (a : BoundaryRow m) :
-    Finite (BoundaryMapFiber a.perimeterHalf a.inner) := inferInstance
-/-- The uniform law on the boundary fiber, with the whole-map distance scaled by (c). -/
-def boundaryLaw {m : ℕ} (a : BoundaryRow m) (c : ℝ) (hc : 0 < c) : MapLaw := by
-  classical
-  let _ := a.realized; let _ := a.fiberFinite
-  let _ : Fintype (BoundaryMapFiber a.perimeterHalf a.inner) := Fintype.ofFinite _
-  exact pmfLaw (uniformPMF.map (fun M : BoundaryMapFiber a.perimeterHalf a.inner =>
-    MeasuredGHSpace.scale c hc (mapSpace M.1.1)))
-end BoundaryRow
 end BiconditionedTreesMaps
 attribute [-instance] CommCStarAlgebra.toNormedCommRing
 namespace BGW.Probability.BridgeConvergence
-/-- The complex generating series of arbitrary nonnegative weights. As with `complexStepPGF`, `tsum` totalizes a nonsummable series to
-zero. -/
+/-- The complex generating series of arbitrary nonnegative weights. By convention `tsum` gives a nonsummable
+series the value zero. -/
 noncomputable def weightPGF (w : ℕ → ℝ≥0) (z : ℂ) : ℂ := ∑' k : ℕ, (w k : ℂ) * z ^ k
 end BGW.Probability.BridgeConvergence
 attribute [instance] CommCStarAlgebra.toNormedCommRing
@@ -763,122 +539,216 @@ namespace BGW.ContinuumTrees.Coding
 noncomputable def intervalMin (g : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ := sInf (g '' Set.uIcc s t)
 /-- The real-valued pseudodistance coded by `g`. -/
 noncomputable def codingDist (g : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ := g s + g t - 2 * intervalMin g s t
-private def clampInterval (s t r : unitInterval) : unitInterval := max (min s t) (min (max s t) r)
-private theorem range_clampInterval (s t : unitInterval) :
-    Set.range (clampInterval s t) = Set.uIcc s t := by
-  ext r
-  constructor
-  · rintro ⟨v, rfl⟩; exact ⟨le_max_left _ _, max_le min_le_max (min_le_left _ _)⟩
-  · intro hr; refine ⟨r, ?_⟩; change max (min s t) (min (max s t) r) = r; rw [min_eq_right hr.2, max_eq_right hr.1]
-private theorem continuous_clampInterval :
-    Continuous (fun p : (unitInterval × unitInterval) × unitInterval =>
-      clampInterval p.1.1 p.1.2 p.2) :=
-  (continuous_fst.fst.min continuous_fst.snd).max
-    ((continuous_fst.fst.max continuous_fst.snd).min continuous_snd)
-/-- The interval minimum is continuous as both endpoints vary. -/
-theorem continuous_intervalMin (g : C(unitInterval, ℝ)) :
-    Continuous (fun p : unitInterval × unitInterval => intervalMin g p.1 p.2) := by
-  have hcont : Continuous (fun p : (unitInterval × unitInterval) × unitInterval =>
-      g (clampInterval p.1.1 p.1.2 p.2)) := g.continuous.comp continuous_clampInterval
-  have hmin : Continuous (fun p : unitInterval × unitInterval =>
-      sInf ((fun r => g (clampInterval p.1 p.2 r)) '' (Set.univ : Set unitInterval))) :=
-    (isCompact_univ : IsCompact (Set.univ : Set unitInterval)).continuous_sInf hcont
-  have himage (s t : unitInterval) :
-      (fun r => g (clampInterval s t r)) '' (Set.univ : Set unitInterval) =
-        g '' Set.uIcc s t := by
-    rw [Set.image_univ]; change Set.range (g ∘ clampInterval s t) = _; rw [Set.range_comp, range_clampInterval]
-  change Continuous (fun p : unitInterval × unitInterval => sInf (g '' Set.uIcc p.1 p.2))
-  simpa only [himage] using hmin
-/-- The coding pseudodistance is continuous in the original topology of the time interval. -/
-theorem continuous_codingDist (g : C(unitInterval, ℝ)) :
-    Continuous (fun p : unitInterval × unitInterval => codingDist g p.1 p.2) :=
-  ((g.continuous.comp continuous_fst).add (g.continuous.comp continuous_snd)).sub
-    (continuous_const.mul (continuous_intervalMin g))
-/-- A fresh carrier for the coding pseudometric, distinct from the usual metric time interval. -/
-structure Point (g : C(unitInterval, ℝ)) where
-  /-- The time parameter represented by this point of the coding pseudometric. -/
-  time : unitInterval
-instance instNonemptyPoint (g : C(unitInterval, ℝ)) : Nonempty (Point g) := ⟨⟨0⟩⟩
-/-- The excursion coding pseudometric, pinned by `dist_point`. -/
-noncomputable instance instPseudoMetricSpacePoint (g : C(unitInterval, ℝ)) : PseudoMetricSpace (Point g) where
-  dist s t := codingDist g s.time t.time
-  dist_self := by sorry
-  dist_comm := by sorry
-  dist_triangle := by sorry
-theorem dist_point (g : C(unitInterval, ℝ)) (x y : Point g) :
-    dist x y = codingDist g x.time y.time := rfl
-/-- The standard metric quotient of the coding pseudometric. Its metric is supplied by Mathlib. -/
-abbrev Space (g : C(unitInterval, ℝ)) : Type := SeparationQuotient (Point g)
-noncomputable def projection (g : C(unitInterval, ℝ)) (t : unitInterval) : Space g := SeparationQuotient.mk (⟨t⟩ : Point g)
-theorem projection_surjective (g : C(unitInterval, ℝ)) : Function.Surjective (projection g) := by
-  intro x; obtain ⟨p, rfl⟩ := SeparationQuotient.surjective_mk x; exact ⟨p.time, rfl⟩
-@[simp] theorem dist_projection (g : C(unitInterval, ℝ)) (s t : unitInterval) :
-    dist (projection g s) (projection g t) = codingDist g s t := rfl
-/-- Continuity uses the usual time topology, not the topology of the coding pseudometric. -/
-theorem continuous_projection (g : C(unitInterval, ℝ)) : Continuous (projection g) := by
-  rw [continuous_iff_continuous_dist]; simpa only [dist_projection] using continuous_codingDist g
-instance instCompactSpaceSpace (g : C(unitInterval, ℝ)) : CompactSpace (Space g) :=
-  Function.Surjective.compactSpace (continuous_projection g) (projection_surjective g)
-
-noncomputable instance instMeasurableSpaceSpace (g : C(unitInterval, ℝ)) : MeasurableSpace (Space g) := borel (Space g)
-instance instBorelSpaceSpace (g : C(unitInterval, ℝ)) : BorelSpace (Space g) := ⟨rfl⟩
-noncomputable def root (g : C(unitInterval, ℝ)) : Space g := projection g 0
-/-- The pushforward of Lebesgue probability on the unit interval. -/
-noncomputable def mass (g : C(unitInterval, ℝ)) : ProbabilityMeasure (Space g) :=
-  ⟨Measure.map (projection g) (volume : Measure unitInterval), inferInstance⟩
-/-- The coded tree with its natural probability mass measure, on the whole metric carrier. -/
-noncomputable def compactMeasuredSpace (g : C(unitInterval, ℝ)) :
-    BGW.MetricMeasure.CompactMeasuredSpace := BGW.MetricMeasure.CompactMeasuredSpace.of (Space g) (mass g)
-/-- The coded compact measured tree rooted at the image of time zero. -/
-noncomputable def rootedCompactMeasuredSpace (g : C(unitInterval, ℝ)) :
-    BGW.MetricMeasure.RootedCompactMeasuredSpace where
-  space := compactMeasuredSpace g
-  root := root g
 end BGW.ContinuumTrees.Coding
-open BGW.MetricMeasure
-namespace BGW.ContinuumTrees.Coding
-noncomputable def rootedMeasuredGHSpace (g : C(unitInterval, ℝ)) : RootedMeasuredGHSpace :=
-  toRootedMeasuredGHSpace (rootedCompactMeasuredSpace g)
-end BGW.ContinuumTrees.Coding
-open BGW.MetricMeasure
 namespace BGW.ContinuumTrees.StandardBrownianExcursion
 noncomputable def radialPath (b : Fin 3 → C(unitInterval, ℝ)) : C(unitInterval, ℝ) where
   toFun t := Real.sqrt ((b 0 t) ^ 2 + (b 1 t) ^ 2 + (b 2 t) ^ 2)
   continuous_toFun := by fun_prop
-/-- The duration-one BES(3) bridge law from zero to zero, constructed as the radius of three independent scalar bridges. Its support
-property is `ae_endpoints_nonneg` and its identification with the Vervaat law is `law_eq_vervaatBridge`. -/
+/-- The duration-one BES(3) bridge law from zero to zero, the law of the standard Brownian
+excursion, constructed as the radius of three independent scalar bridges. -/
 noncomputable def law : ProbabilityMeasure C(unitInterval, ℝ) :=
   let bridges : ProbabilityMeasure (Fin 3 → C(unitInterval, ℝ)) :=
     ⟨Measure.pi (fun _ : Fin 3 => (BrownianBridge.law : Measure C(unitInterval, ℝ))),
       inferInstance⟩
   bridges.map radialPath
 end BGW.ContinuumTrees.StandardBrownianExcursion
-open MeasureTheory BGW.MetricMeasure BGW.ContinuumTrees
-namespace BiconditionedTreesMaps
-def crtCoding (g : C(unitInterval, ℝ)) : MeasuredGHSpace.{0} := (Coding.rootedMeasuredGHSpace g).forgetRoot
-def crtLaw : MapLaw := StandardBrownianExcursion.law.map crtCoding
+open MeasureTheory ProbabilityTheory BGW.MetricMeasure BGW.ContinuumTrees BGW.ContinuumTrees.Coding
+namespace BrownianMap
+/-- The law of a centred Gaussian label process with covariance `min_{[s,t]} e`. -/
+structure IsBrownianLabelLaw (e : C(unitInterval, ℝ)) (ν : Measure C(unitInterval, ℝ)) : Prop where
+  gaussian : IsGaussianProcess (fun (t : unitInterval) (z : C(unitInterval, ℝ)) => z t) ν
+  mean : ∀ t, ∫ z, z t ∂ν = 0
+  covariance : ∀ s t, ∫ z, z s * z t ∂ν = intervalMin e s t
+/-- The law of the standard Brownian excursion with its Brownian labels. -/
+def IsLabelledExcursionLaw (L : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) : Prop :=
+  ∃ κ : Kernel C(unitInterval, ℝ) C(unitInterval, ℝ), IsMarkovKernel κ ∧
+    (L : Measure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) =
+      (StandardBrownianExcursion.law : Measure C(unitInterval, ℝ)) ⊗ₘ κ ∧
+    ∀ᵐ e ∂(StandardBrownianExcursion.law : Measure C(unitInterval, ℝ)), IsBrownianLabelLaw e (κ e)
+/-- The labelled Brownian excursion exists and its law is unique. -/
+theorem existsUnique_isLabelledExcursionLaw : ∃! L, IsLabelledExcursionLaw L := sorry
+/-- A continuous function on the square that is a pseudometric on the unit interval. -/
+structure IsPseudometricCode (c : C(unitInterval × unitInterval, ℝ)) : Prop where
+  self : ∀ s, c (s, s) = 0
+  comm : ∀ s t, c (s, t) = c (t, s)
+  triangle : ∀ s t u, c (s, u) ≤ c (s, t) + c (t, u)
+/-- The continuous pseudometrics on the unit interval. -/
+abbrev PseudometricCode := {c : C(unitInterval × unitInterval, ℝ) // IsPseudometricCode c}
 
-abbrev PrescribedBoundaryArray := (j : ℕ) → BoundaryRow (j + 1)
-def BoundaryArrayGrows (a : PrescribedBoundaryArray) : Prop := Tendsto (fun j => (a j).verticesSubOne) atTop atTop
-/-- Prescribed-degree compactness and the sphere and excursion CRT limits.
-The sphere field fixes `sphereLaw` by uniqueness of the quadrangulation limit. -/
-structure MapInvariancePrinciple (sphereLaw : MapLaw) : Prop where
-  compact : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
-    IsCompact (closure (Set.range (fun j =>
-      (a j).boundaryLaw (Real.sqrt ((a j).sigma + (a j).perimeterHalf))⁻¹
-        (inv_pos.mpr (Real.sqrt_pos.mpr
-          (add_pos_of_pos_of_nonneg (a j).sigma_pos (Nat.cast_nonneg _)))))))
-  sphere : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
-    Tendsto (fun j => (a j).perimeterHalf / (a j).sigma) atTop (𝓝 0) →
-    Tendsto (fun j => (a j).delta / (a j).sigma) atTop (𝓝 0) →
-    Tendsto (fun j => (a j).boundaryLaw (Real.sqrt (3 / (2 * (a j).sigma)))
-      (Real.sqrt_pos.mpr (div_pos (by norm_num) (mul_pos (by norm_num) (a j).sigma_pos))))
-      atTop (𝓝 sphereLaw)
-  tree : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
-    Tendsto (fun j => (a j).perimeterHalf / (a j).sigma) atTop atTop →
-    Tendsto (fun j => (a j).boundaryLaw (Real.sqrt (2 * (a j).perimeterHalf))⁻¹
-      (inv_pos.mpr (Real.sqrt_pos.mpr (mul_pos (by norm_num)
-        (Nat.cast_pos.mpr (a j).perimeter_pos))))) atTop (𝓝 crtLaw)
+namespace PseudometricCode
+/-- The unit interval, carrying a pseudometric `c` instead of its usual distance. -/
+@[ext]
+structure Point (c : PseudometricCode) where
+  /-- The time represented by the point. -/
+  time : unitInterval
+set_option backward.privateInPublic true in
+set_option backward.privateInPublic.warn false in
+theorem Point.instPseudoMetricSpace._proof_1 (c : PseudometricCode) (x y : c.Point) :
+    ↑(NNReal.mk ((fun p q => c.1 (p.time, q.time)) x y)
+      (@dist_nonneg' (c.Point) x y (fun p q => c.1 (p.time, q.time))
+        (fun p => c.2.self p.time) (fun p q => c.2.comm p.time q.time)
+        (fun p q r => c.2.triangle p.time q.time r.time))) =
+      ENNReal.ofReal (c.1 (x.time, y.time)) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_2 (c : PseudometricCode) :
+    @uniformity c.Point
+        (UniformSpace.ofDist (fun p q => c.1 (p.time, q.time))
+          (fun p => c.2.self p.time) (fun p q => c.2.comm p.time q.time)
+          (fun p q r => c.2.triangle p.time q.time r.time)) =
+      ⨅ ε, ⨅ (_ : ε > 0), Filter.principal
+        {p : c.Point × c.Point | c.1 (p.1.time, p.2.time) < ε} := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_3 (c : PseudometricCode) :
+    (@Bornology.cobounded c.Point
+      (Bornology.ofDist (fun p q => c.1 (p.time, q.time))
+        (fun p q => c.2.comm p.time q.time)
+        (fun p q r => c.2.triangle p.time q.time r.time))).sets =
+      {s | ∃ C, ∀ (x : c.Point), x ∈ sᶜ → ∀ (y : c.Point), y ∈ sᶜ →
+        c.1 (x.time, y.time) ≤ C} := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_4 (c : PseudometricCode) (p : c.Point) :
+    c.1 (p.time, p.time) = 0 := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_5 (c : PseudometricCode) (p q : c.Point) :
+    c.1 (p.time, q.time) = c.1 (q.time, p.time) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_6 (c : PseudometricCode) (p q r : c.Point) :
+    c.1 (p.time, r.time) ≤ c.1 (p.time, q.time) + c.1 (q.time, r.time) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_7 (c : PseudometricCode) (x y : c.Point) :
+    0 ≤ c.1 (x.time, y.time) := sorry -- construction hole
+noncomputable instance Point.instPseudoMetricSpace (c : PseudometricCode) :
+    PseudoMetricSpace (Point c) :=
+  PseudoMetricSpace.mk
+    (toDist := Dist.mk (fun p q => c.1 (p.time, q.time)))
+    (Point.instPseudoMetricSpace._proof_4 c)
+    (Point.instPseudoMetricSpace._proof_5 c)
+    (Point.instPseudoMetricSpace._proof_6 c)
+    (fun x y => ↑(NNReal.mk ((fun p q => c.1 (p.time, q.time)) x y)
+      (Point.instPseudoMetricSpace._proof_7 c x y)))
+    (Point.instPseudoMetricSpace._proof_1 c)
+    (UniformSpace.ofDist (fun p q => c.1 (p.time, q.time))
+      (Point.instPseudoMetricSpace._proof_4 c)
+      (Point.instPseudoMetricSpace._proof_5 c)
+      (Point.instPseudoMetricSpace._proof_6 c))
+    (Point.instPseudoMetricSpace._proof_2 c)
+    (Bornology.ofDist (fun p q => c.1 (p.time, q.time))
+      (Point.instPseudoMetricSpace._proof_5 c)
+      (Point.instPseudoMetricSpace._proof_6 c))
+    (Point.instPseudoMetricSpace._proof_3 c)
+/-- The metric space obtained by identifying times at zero coding distance. -/
+abbrev Quotient (c : PseudometricCode) := SeparationQuotient (Point c)
+instance Quotient.instCompactSpace (c : PseudometricCode) : CompactSpace c.Quotient := sorry -- construction hole
+instance Quotient.instNonempty (c : PseudometricCode) : Nonempty c.Quotient := sorry -- construction hole
+noncomputable instance Quotient.instMeasurableSpace (c : PseudometricCode) :
+    MeasurableSpace c.Quotient := borel _
+instance Quotient.instBorelSpace (c : PseudometricCode) : BorelSpace c.Quotient := ⟨rfl⟩
+/-- The projection of times to the coded metric space. -/
+noncomputable def proj (c : PseudometricCode) (s : unitInterval) : c.Quotient :=
+  SeparationQuotient.mk ⟨s⟩
+theorem mass._proof_1 (c : PseudometricCode) :
+    @IsProbabilityMeasure c.Quotient (PseudometricCode.Quotient.instMeasurableSpace c)
+      (@Measure.map unitInterval c.Quotient
+        (@Subtype.instMeasurableSpace ℝ (fun x => x ∈ unitInterval) Real.measurableSpace)
+        (PseudometricCode.Quotient.instMeasurableSpace c) c.proj
+        (@volume unitInterval unitInterval.instMeasureSpaceElemReal)) := sorry -- construction hole
+/-- The image of Lebesgue measure on the coded metric space. -/
+noncomputable def mass (c : PseudometricCode) : ProbabilityMeasure c.Quotient :=
+  ⟨(volume : Measure unitInterval).map c.proj, mass._proof_1 c⟩
+/-- The compact measured metric space coded by a pseudometric on the unit interval. -/
+noncomputable def compactMeasuredSpace (c : PseudometricCode) : CompactMeasuredSpace.{0} :=
+  CompactMeasuredSpace.of c.Quotient c.mass
+/-- The measured isometry class of the space coded by a pseudometric on the unit interval. -/
+noncomputable def space (c : PseudometricCode) : MeasuredGHSpace.{0} :=
+  toMeasuredGHSpace c.compactMeasuredSpace
+end PseudometricCode
+
+theorem cyclicMin._proof_1 : Std.MinEqOr ℝ := sorry -- construction hole
+theorem cyclicMin._proof_2 : Std.MaxEqOr ℝ := sorry -- construction hole
+
+section
+attribute [local instance high] cyclicMin._proof_1 cyclicMin._proof_2
+/-- The larger of the minima of `z` on the two closed arcs of the circle joining `s` and `t`. -/
+noncomputable def cyclicMin (z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  max (intervalMin z s t) (min (intervalMin z 0 (min s t)) (intervalMin z (max s t) 1))
+end
+theorem cyclicCost._proof_1 : (1 + 1).AtLeastTwo := sorry -- construction hole
+section
+attribute [local instance high] cyclicCost._proof_1
+/-- The cyclic label cost between two times, extended by symmetry. -/
+noncomputable def cyclicCost (z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  z s + z t - 2 * cyclicMin z s t
+end
+open scoped Classical in
+/-- The cost of one link: free in the same tree vertex, the cyclic label cost otherwise. -/
+noncomputable def chainLink (e z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  if codingDist e s t = 0 then 0 else cyclicCost z s t
+/-- The infimum of the costs of the finite chains `s, r₁, …, r_k, t`. -/
+noncomputable def dStar (e z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  ⨅ l : List unitInterval, ((s :: l).zipWith (chainLink e z) (l ++ [t])).sum
+theorem continuous_dStar (e z : C(unitInterval, ℝ)) :
+    Continuous fun p : unitInterval × unitInterval => dStar e z p.1 p.2 := sorry -- construction hole
+theorem dStarCode._proof_1 (e z : C(unitInterval, ℝ)) :
+    IsPseudometricCode (ContinuousMap.mk (fun p : unitInterval × unitInterval => dStar e z p.1 p.2)
+      (continuous_dStar e z)) := sorry -- construction hole
+/-- The chain pseudometric coded as a continuous pseudometric on the unit interval. -/
+noncomputable def dStarCode (e z : C(unitInterval, ℝ)) : PseudometricCode :=
+  ⟨⟨fun p => dStar e z p.1 p.2, continuous_dStar e z⟩, dStarCode._proof_1 e z⟩
+/-- The measured isometry class of the Brownian sphere coded by `(e, z)`. -/
+noncomputable def sphere (p : C(unitInterval, ℝ) × C(unitInterval, ℝ)) : MeasuredGHSpace.{0} :=
+  (dStarCode p.1 p.2).space
+/-- The law of the coded space, for a law on pairs of excursion and label paths. -/
+noncomputable def sphereLaw (L : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) :
+    ProbabilityMeasure MeasuredGHSpace.{0} :=
+  L.map sphere
+end BrownianMap
+namespace BiconditionedTreesMaps
+/-- Theorem 1.2 (`thm:cartes_unif`). When the numbers of vertices and faces both diverge,
+uniform bipartite maps with prescribed edge and vertex counts, with distances rescaled
+by the explicit function of their vertex proportion, converge in law in GHP to the
+Brownian sphere. -/
+theorem theorem_1_2 (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E) (n K : ℕ → ℕ)
+    (_hK : Tendsto K atTop atTop) (_hF : Tendsto (fun j => n j - K j) atTop atTop) :
+    Tendsto (fun j => uniformMapLaw (n j) (K j)
+      ((9 * uniformMapScaleFunction ((K j : ℝ) / n j) / (4 * n j)) ^
+        (1 / 4 : ℝ))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
+
+/-- Theorem 5.2 (i) (`thm:CV_cartes`, `thm:gencrit`). For a bulk vertex proportion
+`τ ∈ (1 - 1/k₀, A(ρ))`, there is a point `b ∈ (0, ρ)` with `A(b) = τ`, and for every such `b`
+the biconditioned Boltzmann map converges in law in GHP to the Brownian sphere at the
+scale determined by `b`. The premise `0 < mapRadius q` is the paper’s standing assumption `ρ > 0`. -/
+theorem theorem_5_2_i (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (τ : ℝ)
+    (_hρ : 0 < mapRadius q)
+    (_hτ₀ : 1 - 1 / (mapMinDegree q : ℝ) < τ) (_hτρ : τ < mapAUpper q)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 τ)) :
+    (∃ b : ℝ, MapInterior q b ∧ mapA q b = τ) ∧
+    ∀ b : ℝ, MapInterior q b → mapA q b = τ →
+      Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+        ((4 * b * deriv (deriv (mapGeneratingReal q)) b * (n j : ℝ) /
+          (9 * deriv (mapGeneratingReal q) b)) ^ (-(1 : ℝ) / 4))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
+
+/-- Theorem 5.2 (ii) (`thm:CV_cartes`, `thm:gencrit0`). When the vertex proportion tends to
+zero, with positive radius and positive first two face weights, scaling graph distances by
+`(8K/9)⁻¹/⁴` gives the Brownian sphere limit in law in GHP. The premise `0 < mapRadius q` is the
+paper’s standing assumption `ρ > 0`. -/
+theorem theorem_5_2_ii (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (_hρ : 0 < mapRadius q) (_hq₁ : 0 < q 1) (_hq₂ : 0 < q 2)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 0)) :
+    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+      ((8 * (K j : ℝ) / 9) ^ (-(1 : ℝ) / 4))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
+
+/-- Theorem 5.2 (iii) (`thm:CV_cartes`, `thm:nongenneg`). When the vertex proportion tends
+to one and the generating function satisfies the pole conditions, the biconditioned
+Boltzmann map converges in law in GHP to the Brownian sphere at the large-endpoint scale. -/
+theorem theorem_5_2_iii (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (ρ c α : ℝ)
+    (_hρ : 0 < ρ) (_hradius : mapRadius q = ENNReal.ofReal ρ)
+    (_hc : 0 < c) (_hα : 0 < α) (_hbounded : MapBoundedAwayFromPole q ρ)
+    (_hpole : MapPole q ρ c α)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 1)) :
+    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+      ((4 * (1 + α) * (n j : ℝ) ^ 2 / (9 * α * ((n j : ℝ) - K j))) ^
+        (-(1 : ℝ) / 4))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
 
 /-- Example 5.1 (`ex:cartes`). For unit face weights the smallest positive half-degree is
 one and the generating series has radius one quarter. The generating function and its
@@ -897,59 +767,6 @@ theorem example_5_1 :
           (b * deriv (deriv (mapGeneratingReal uniformMapWeights)) b))) ∧
     MapBoundedAwayFromPole uniformMapWeights (1 / 4) ∧
     MapPole uniformMapWeights (1 / 4) (1 / 4) (1 / 2) := sorry
-
-/-- Theorem 5.2 (i) (`thm:CV_cartes`, `thm:gencrit`). For a bulk vertex proportion
-`τ ∈ (1 - 1/k₀, A(ρ))`, there is a point `b ∈ (0, ρ)` with `A(b) = τ`, and for every such `b`
-the biconditioned Boltzmann map converges in law in GHP to the Brownian sphere at the
-scale determined by `b`. The premise `0 < mapRadius q` is the paper’s standing convention
-`ρ > 0` from Section 3.1. -/
-theorem theorem_5_2_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
-    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (τ : ℝ)
-    (_hρ : 0 < mapRadius q)
-    (_hτ₀ : 1 - 1 / (mapMinDegree q : ℝ) < τ) (_hτρ : τ < mapAUpper q)
-    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 τ)) :
-    (∃ b : ℝ, MapInterior q b ∧ mapA q b = τ) ∧
-    ∀ b : ℝ, MapInterior q b → mapA q b = τ →
-      Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
-        ((4 * b * deriv (deriv (mapGeneratingReal q)) b * (n j : ℝ) /
-          (9 * deriv (mapGeneratingReal q) b)) ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) := sorry
-
-/-- Theorem 5.2 (ii) (`thm:CV_cartes`, `thm:gencrit0`). When the vertex proportion
-tends to zero, with positive radius and positive first two face weights, scaling graph distances by
-`(8K/9)⁻¹/⁴` gives the Brownian sphere limit in law in GHP. The premise `0 < mapRadius q`
-is the paper’s standing convention `ρ > 0` from Section 3.1. -/
-theorem theorem_5_2_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
-    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
-    (_hρ : 0 < mapRadius q) (_hq₁ : 0 < q 1) (_hq₂ : 0 < q 2)
-    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 0)) :
-    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
-      ((8 * (K j : ℝ) / 9) ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) := sorry
-
-/-- Theorem 5.2 (iii) (`thm:CV_cartes`, `thm:nongenneg`). When the vertex proportion
-tends to one and the generating function satisfies the pole conditions, the
-biconditioned Boltzmann map converges in law in GHP to the Brownian sphere at the
-large-endpoint scale. The boundedness hypothesis tests interior points of each compact
-subset of the punctured closed disk, a weaker condition than the published boundedness
-on compact subsets of the punctured closed disk. -/
-theorem theorem_5_2_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
-    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (ρ c α : ℝ)
-    (_hρ : 0 < ρ) (_hradius : mapRadius q = ENNReal.ofReal ρ)
-    (_hc : 0 < c) (_hα : 0 < α) (_hbounded : MapBoundedAwayFromPole q ρ)
-    (_hpole : MapPole q ρ c α)
-    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 1)) :
-    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
-      ((4 * (1 + α) * (n j : ℝ) ^ 2 / (9 * α * ((n j : ℝ) - K j))) ^
-        (-(1 : ℝ) / 4))) atTop (𝓝 B) := sorry
-
-/-- Theorem 1.2 (`thm:cartes_unif`). When the numbers of vertices and faces both diverge,
-uniform bipartite maps with prescribed edge and vertex counts, with distances rescaled
-by the explicit function of their vertex proportion, converge in law in GHP to the
-Brownian sphere. -/
-theorem theorem_1_2 (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : ℕ → ℕ)
-    (_hK : Tendsto K atTop atTop) (_hF : Tendsto (fun j => n j - K j) atTop atTop) :
-    Tendsto (fun j => uniformMapLaw (n j) (K j)
-      ((9 * uniformMapScaleFunction ((K j : ℝ) / n j) / (4 * n j)) ^
-        (1 / 4 : ℝ))) atTop (𝓝 B) := sorry
 end BiconditionedTreesMaps
 /-- The Brownian bridge is determined by its Gaussian evaluations, mean and covariance. -/
 theorem BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff

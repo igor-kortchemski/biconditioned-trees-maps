@@ -1,4 +1,5 @@
 module
 
 public import BiconditionedTreesMaps.Statements.MapsII
+public import BiconditionedTreesMaps.Statements.MapsUnconditional
 public import BiconditionedTreesMapsSolutionMaps

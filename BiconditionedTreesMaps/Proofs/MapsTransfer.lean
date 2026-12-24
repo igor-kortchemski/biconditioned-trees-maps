@@ -25,8 +25,8 @@ private theorem maps_eventually_compatibleTail {q : ℕ → ℝ≥0} {n K : ℕ 
     h.compatible] with j hK hF hZ
   exact ⟨hK, by omega, hZ⟩
 
-/-- Theorem 5.2 (ii). -/
-theorem theorem_5_2_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.2 (ii), from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_5_2_ii_of_transfer (B : MapLaw) (_hT : SphereTransfer B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (_hρ : 0 < mapRadius q) (_hq₁ : 0 < q 1) (_hq₂ : 0 < q 2)
     (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 0)) :
@@ -62,7 +62,7 @@ theorem theorem_5_2_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   have hdata := smallEndpoint_brownianData_sizes q m K' h _hρ _hq₁ _hq₂ hm hK' hr
   have hb := brownianData_boltzmann_of_excursion
     (fun j => by have := (hrow j).1; have := (hrow j).2.1; omega) hZ h hdata
-  have ht := sphere_of_brownianData _hIP q n' K' hZ hK' hF
+  have ht := _hT q n' K' hZ hK' hF
     (fun j => by have hk : (0 : ℝ) < K' j := by exact_mod_cast (hrow j).1
                  positivity) hb
   apply (tendsto_add_atTop_iff_nat J).mp
@@ -73,8 +73,17 @@ theorem theorem_5_2_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   change 4 * (2 * (K' j : ℝ)) / 9 = 8 * (K' j : ℝ) / 9
   ring
 
-/-- Theorem 5.2 (iii). -/
-theorem theorem_5_2_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.2 (ii). -/
+theorem theorem_5_2_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (_hρ : 0 < mapRadius q) (_hq₁ : 0 < q 1) (_hq₂ : 0 < q 2)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 0)) :
+    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+      ((8 * (K j : ℝ) / 9) ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) :=
+  theorem_5_2_ii_of_transfer B (sphereTransfer_of_invariance _hIP) q n K _setup _hρ _hq₁ _hq₂ _hK
+
+/-- Theorem 5.2 (iii), from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_5_2_iii_of_transfer (B : MapLaw) (_hT : SphereTransfer B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (ρ c α : ℝ)
     (_hρ : 0 < ρ) (_hradius : mapRadius q = ENNReal.ofReal ρ)
     (_hc : 0 < c) (_hα : 0 < α) (_hbounded : MapBoundedAwayFromPole q ρ)
@@ -106,7 +115,7 @@ theorem theorem_5_2_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
       exact_mod_cast (show 0 < n' j by have := (hrow j).2.1; omega)
     dsimp [w]
     positivity
-  have ht := sphere_of_brownianData _hIP q n' K' hZ (_setup.vertices.comp hu) hF hw hb
+  have ht := _hT q n' K' hZ (_setup.vertices.comp hu) hF hw hb
   apply (tendsto_add_atTop_iff_nat J).mp
   refine ht.congr fun j => ?_
   congr 2
@@ -115,5 +124,17 @@ theorem theorem_5_2_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   rw [Nat.cast_sub (hrow j).2.1.le]
   have hk : (K' j : ℝ) < n' j := by exact_mod_cast (hrow j).2.1
   field_simp [_hα.ne', (sub_pos.mpr hk).ne']
+
+/-- Theorem 5.2 (iii). -/
+theorem theorem_5_2_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (ρ c α : ℝ)
+    (_hρ : 0 < ρ) (_hradius : mapRadius q = ENNReal.ofReal ρ)
+    (_hc : 0 < c) (_hα : 0 < α) (_hbounded : MapBoundedAwayFromPole q ρ)
+    (_hpole : MapPole q ρ c α)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 1)) :
+    Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+      ((4 * (1 + α) * (n j : ℝ) ^ 2 / (9 * α * ((n j : ℝ) - K j))) ^
+        (-(1 : ℝ) / 4))) atTop (𝓝 B) :=
+  theorem_5_2_iii_of_transfer B (sphereTransfer_of_invariance _hIP) q n K _setup ρ c α _hρ _hradius _hc _hα _hbounded _hpole _hK
 
 end BiconditionedTreesMaps

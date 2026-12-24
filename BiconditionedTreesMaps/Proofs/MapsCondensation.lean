@@ -22,7 +22,7 @@ open MapsTransfer
 
 /-- The profile mixture converges to the CRT under the scalar condensation
 estimates and vanishing probability of fewer than two nondigons. -/
-theorem tree_of_condensationData {B : MapLaw} (hIP : MapInvariancePrinciple B)
+theorem tree_of_condensationData (hTree : MapTreeLimit)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (hZ : ∀ j, 0 < mapPartition q (n j) (K j))
     (hK : Tendsto K atTop atTop) (hF : Tendsto (fun j => n j - K j) atTop atTop)
     {s : ℕ → ℝ} (hs : ∀ j, 0 < s j) (hsTop : Tendsto s atTop atTop)
@@ -90,15 +90,15 @@ theorem tree_of_condensationData {B : MapLaw} (hIP : MapInvariancePrinciple B)
       have hh : b (d i).val ≤ E (u i) (d i).val := le_max_right _ _
       rw [show b (d i).val = 1 by simp [b, hn]] at hh
       exact (not_lt_of_ge hh) hi
-    exact tree_uniformProfile hIP d (hK.comp hu) (hF.comp hu) (fun i => hs (u i))
+    exact tree_uniformProfile hTree d (hK.comp hu) (hF.comp hu) (fun i => hs (u i))
       (hsTop.comp hu) hmax hsq (by simpa only [HasTwoNondigons] using htwo)
 
 end MapsCondensation
 
 open MapsCondensation MapsTransfer
 
-/-- Theorem 5.4 (iii) (`thm:nongenstable`, `thm:nongenstable_condensation`). -/
-theorem theorem_5_4_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.4 (iii) (`thm:nongenstable`, `thm:nongenstable_condensation`), from the limit of maps with a large boundary. -/
+theorem theorem_5_4_iii_of_tree (_hTree : MapTreeLimit)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α β : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -149,7 +149,7 @@ theorem theorem_5_4_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   have htTop : Tendsto t atTop atTop := hsTop.congr' <| by
     filter_upwards [hsTop.eventually_gt_atTop 0] with j hj
     exact (ite_eq_left hj).symm
-  have hconv := tree_of_condensationData _hIP q N H hZ hH hF htpos htTop hD' hQ' hgood
+  have hconv := tree_of_condensationData _hTree q N H hZ hH hF htpos htTop hD' hQ' hgood
   have hv : ∀ᶠ j in atTop, v (f j) = 2 * t j := by
     filter_upwards [hsTop.eventually_gt_atTop 0] with j hj
     change 2 * mapBoundaryExcess b (N j) (H j) / mapBoundaryComplement b = 2 * t j
@@ -165,5 +165,25 @@ theorem theorem_5_4_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     change boltzmannMapLaw q (N j) (H j) (Real.sqrt (2 * t j))⁻¹ =
       boltzmannMapLaw q (N j) (H j) (v (f j) ^ (-(1 : ℝ) / 2))
     rw [hj, neg_div, Real.rpow_neg (mul_nonneg (by norm_num) (htpos j).le), Real.sqrt_eq_rpow]
+
+/-- Theorem 5.4 (iii) (`thm:nongenstable`, `thm:nongenstable_condensation`). -/
+theorem theorem_5_4_iii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
+    (α β : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
+    (_stable : BoundaryStableStep b.law α L) (_norming : StableNorming b.law α L r)
+    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop atTop)
+    (_hβ : 2 < β) (_hβ₃ : β ≠ 3)
+    (_tail : RegularlyVaryingSeq (-β) (fun k => (mapMobileTheta q k : ℝ) * (ρ : ℝ) ^ k))
+    (_threshold : FiniteSecondMoment b.law →
+      ∃ c : ℝ, (β - 3) * ((variance (stepIntegerMeasure b.law) + mapBoundaryMean b ^ 2) /
+          (mapBoundaryMean b * mapBoundaryComplement b) - (1 / mapBoundaryComplement b) ^ 2) < c ∧
+        ∀ᶠ j in atTop, Real.sqrt (c * ((n j : ℝ) - K j) * Real.log ((n j : ℝ) - K j)) ≤
+          mapBoundaryExcess b (n j) (K j) / mapBoundaryComplement b - 1) :
+    let v := fun j => 2 * mapBoundaryExcess b (n j) (K j) / mapBoundaryComplement b
+    (∀ᶠ j in atTop, 0 < v j) ∧
+      Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+        (v j ^ (-(1 : ℝ) / 2))) atTop (𝓝 crtLaw) :=
+  theorem_5_4_iii_of_tree _hIP.tree q n K _setup ρ b α β L r _stable _norming _drift _hβ _hβ₃ _tail _threshold
 
 end BiconditionedTreesMaps

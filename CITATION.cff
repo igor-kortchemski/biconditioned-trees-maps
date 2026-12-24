@@ -19,9 +19,9 @@ keywords:
   - bipartite planar maps
 abstract: >-
   Lean 4 formalization of all 40 numbered statements, excluding remarks, of
-  the published paper by Igor Kortchemski and Cyril Marzouk. The map theorems
-  assume Marzouk's prescribed-degree invariance principle, which characterizes
-  the Brownian sphere law used in the statements. The formalized proofs use
+  the published paper by Igor Kortchemski and Cyril Marzouk. The Brownian
+  sphere limits of maps are proved without assuming an invariance principle;
+  Theorem 5.4 (iii) assumes a tree limit of Marzouk. The formalized proofs use
   only propext, Classical.choice and Quot.sound. Produced with AI assistance.
 references:
   - type: article

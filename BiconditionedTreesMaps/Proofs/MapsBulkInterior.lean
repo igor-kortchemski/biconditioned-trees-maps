@@ -53,8 +53,8 @@ private theorem shifted_spanOne {q : ℕ → ℝ≥0} (hs : MapSpanOne q) :
     have : d = 1 := by omega
     simp [this]
 
-/-- Theorem 5.2 (i). -/
-theorem theorem_5_2_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.2 (i), from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_5_2_i_of_transfer (B : MapLaw) (_hT : SphereTransfer B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (τ : ℝ)
     (_hρ : 0 < mapRadius q)
     (_hτ₀ : 1 - 1 / (mapMinDegree q : ℝ) < τ) (_hτρ : τ < mapAUpper q)
@@ -135,7 +135,7 @@ theorem theorem_5_2_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   have hwTop : Tendsto w atTop atTop := (tendsto_natCast_atTop_atTop.comp hN).atTop_mul_const hC
   have hdata := brownianData_of_lukaLimits h hwTop hpath hsquare
   have hbm := brownianData_boltzmann_of_excursion hn hZ h hdata
-  have ht := sphere_of_brownianData _hIP q N H hZ (_setup.vertices.comp hu) hF
+  have ht := _hT q N H hZ (_setup.vertices.comp hu) hF
     (fun j => mul_pos (Nat.cast_pos.mpr (by have := hn j; omega)) hC) hbm
   apply (tendsto_add_atTop_iff_nat J).mp
   refine ht.congr fun j => ?_
@@ -144,5 +144,18 @@ theorem theorem_5_2_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     4 * b * deriv (deriv (mapGeneratingReal q)) b * (N j : ℝ) / (9 * deriv (mapGeneratingReal q) b)
   rw [show C = _ from (interior_identities hb).2]
   ring
+
+/-- Theorem 5.2 (i). -/
+theorem theorem_5_2_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (τ : ℝ)
+    (_hρ : 0 < mapRadius q)
+    (_hτ₀ : 1 - 1 / (mapMinDegree q : ℝ) < τ) (_hτρ : τ < mapAUpper q)
+    (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 τ)) :
+    (∃ b : ℝ, MapInterior q b ∧ mapA q b = τ) ∧
+    ∀ b : ℝ, MapInterior q b → mapA q b = τ →
+      Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+        ((4 * b * deriv (deriv (mapGeneratingReal q)) b * (n j : ℝ) /
+          (9 * deriv (mapGeneratingReal q) b)) ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) :=
+  theorem_5_2_i_of_transfer B (sphereTransfer_of_invariance _hIP) q n K _setup τ _hρ _hτ₀ _hτρ _hK
 
 end BiconditionedTreesMaps

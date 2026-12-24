@@ -56,7 +56,7 @@ private theorem treeFiller_ratio :
 
 /-- The prescribed-boundary tree limit at a reference half-perimeter,
 along arbitrary diverging face and vertex counts. -/
-theorem tree_boundary_referenceScale {B : MapLaw} (hIP : MapInvariancePrinciple B)
+theorem tree_boundary_referenceScale (hTree : MapTreeLimit)
     {m : ℕ → ℕ} (a : (j : ℕ) → BoundaryRow (m j + 1))
     (hm : Tendsto m atTop atTop)
     (hg : Tendsto (fun j => (a j).verticesSubOne) atTop atTop)
@@ -79,7 +79,7 @@ theorem tree_boundary_referenceScale {B : MapLaw} (hIP : MapInvariancePrinciple 
     change ((a j).sigma / s j / ((a j).perimeterHalf / s j))⁻¹ = _
     rw [inv_div]
     field_simp [(hs j).ne', (a j).sigma_pos.ne', hp'.ne']
-  have ht := tree_boundary_of_counts hIP a hm hg hratio treeFiller treeFiller_grows treeFiller_ratio
+  have ht := tree_boundary_of_counts hTree a hm hg hratio treeFiller treeFiller_grows treeFiller_ratio
   let r (j : ℕ) : Set.Ioi (0 : ℝ) := ⟨Real.sqrt ((a j).perimeterHalf / s j),
     Real.sqrt_pos.mpr (div_pos (Nat.cast_pos.mpr (a j).perimeter_pos) (hs j))⟩
   have hr : Tendsto (fun j => (r j : ℝ)) atTop (𝓝 1) := by

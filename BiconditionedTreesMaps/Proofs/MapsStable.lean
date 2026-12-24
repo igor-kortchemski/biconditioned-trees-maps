@@ -22,8 +22,8 @@ namespace BiconditionedTreesMaps
 
 open MapsStable MapsTransfer LukaBoundary
 
-/-- Theorem 5.4 (i) (`thm:nongenstable_drift`). -/
-theorem theorem_5_4_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.4 (i) (`thm:nongenstable_drift`), from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_5_4_i_of_transfer (B : MapLaw) (_hT : SphereTransfer B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
@@ -88,7 +88,7 @@ theorem theorem_5_4_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   have hb := brownianData_boltzmann_of_excursion
     (fun j => by have := (hrow j).2.1; have := (hrow j).2.2; omega)
     hZ h hdata
-  have ht := sphere_of_brownianData _hIP q N H hZ (_setup.vertices.comp hf)
+  have ht := _hT q N H hZ (_setup.vertices.comp hf)
     (_setup.faces.comp hf) hw hb
   have hv : ∀ᶠ j in atTop, 4 * w j / 9 = v (f j) := by
     filter_upwards [hu.eventually_gt_atTop 0] with j hj
@@ -125,8 +125,22 @@ theorem theorem_5_4_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     exact ht.congr' (hv.mono fun j he => congrArg
       (fun z : ℝ => boltzmannMapLaw q (N j) (H j) (z ^ (-(1 : ℝ) / 4))) he)
 
-/-- Theorem 5.4 (ii) (`thm:nongenstable_gaussien`). -/
-theorem theorem_5_4_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.4 (i) (`thm:nongenstable_drift`). -/
+theorem theorem_5_4_i_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
+    (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
+    (_stable : BoundaryStableStep b.law 2 L) (_norming : StableNorming b.law 2 L r)
+    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop (𝓝 lam)) :
+    let v := fun j => if FiniteSecondMoment b.law then mapBoundaryFiniteScale b (n j)
+      else 8 * r (n j) ^ 2 / (9 * mapBoundaryMean b)
+    (∀ᶠ j in atTop, 0 < v j) ∧
+      Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+        (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) :=
+  theorem_5_4_i_of_transfer B (sphereTransfer_of_invariance _hIP) q n K _setup ρ b L r lam _stable _norming _drift
+
+/-- Theorem 5.4 (ii) (`thm:nongenstable_gaussien`), from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_5_4_ii_of_transfer (B : MapLaw) (_hT : SphereTransfer B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -170,7 +184,7 @@ theorem theorem_5_4_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   have hb := brownianData_boltzmann_of_excursion
     (fun j => by have := (hrow j).2.1; have := (hrow j).2.2; omega)
     hZ h hdata
-  have ht := sphere_of_brownianData _hIP q N H hZ (_setup.vertices.comp hf)
+  have ht := _hT q N H hZ (_setup.vertices.comp hf)
     (_setup.faces.comp hf) hw hb
   let ε := fun j => e (j - J)
   refine ⟨ε, he0.comp (tendsto_sub_atTop_nat J), ?_, ?_⟩
@@ -251,5 +265,24 @@ theorem theorem_5_4_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
   · apply (tendsto_add_atTop_iff_nat J).mp
     exact tendsto_boltzmannMapLaw_rpow_of_ratio q N H
       (Eventually.of_forall hZ) (Eventually.of_forall hbase) hv hratio ht
+
+/-- Theorem 5.4 (ii) (`thm:nongenstable_gaussien`). -/
+theorem theorem_5_4_ii_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+    (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
+    (α : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
+    (_stable : BoundaryStableStep b.law α L) (_norming : StableNorming b.law α L r)
+    (_drift : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / r (n j)) atTop atBot)
+    (_sublinear : Tendsto (fun j => mapBoundaryExcess b (n j) (K j) / (n j : ℝ)) atTop (𝓝 0)) :
+    ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      (∀ᶠ j in atTop, MapInterior q ((ρ : ℝ) * (1 - ε j)) ∧
+        0 < ε j ∧ mapA q ((ρ : ℝ) * (1 - ε j)) = (K j : ℝ) / n j) ∧
+      let v := fun j => if FiniteSecondMoment b.law then mapBoundaryFiniteScale b (n j)
+        else 4 * (α - 1) * |mapBoundaryExcess b (n j) (K j)| /
+          (9 * mapBoundaryComplement b * ε j)
+      (∀ᶠ j in atTop, 0 < v j) ∧
+        Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
+          (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) :=
+  theorem_5_4_ii_of_transfer B (sphereTransfer_of_invariance _hIP) q n K _setup ρ b α L r _stable _norming _drift _sublinear
 
 end BiconditionedTreesMaps

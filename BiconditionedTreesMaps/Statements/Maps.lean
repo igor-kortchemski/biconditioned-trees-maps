@@ -33,7 +33,7 @@ theorem example_5_1 :
 the biconditioned Boltzmann map converges in law in GHP to the Brownian sphere at the
 scale determined by `b`. The premise `0 < mapRadius q` is the paper’s standing convention
 `ρ > 0` from Section 3.1. -/
-theorem theorem_5_2_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_2_i_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (τ : ℝ)
     (_hρ : 0 < mapRadius q)
     (_hτ₀ : 1 - 1 / (mapMinDegree q : ℝ) < τ) (_hτρ : τ < mapAUpper q)
@@ -49,7 +49,7 @@ theorem theorem_5_2_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
 tends to zero, with positive radius and positive first two face weights, scaling graph distances by
 `(8K/9)⁻¹/⁴` gives the Brownian sphere limit in law in GHP. The premise `0 < mapRadius q`
 is the paper’s standing convention `ρ > 0` from Section 3.1. -/
-theorem theorem_5_2_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_2_ii_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (_hρ : 0 < mapRadius q) (_hq₁ : 0 < q 1) (_hq₂ : 0 < q 2)
     (_hK : Tendsto (fun j => (K j : ℝ) / n j) atTop (𝓝 0)) :
@@ -63,7 +63,7 @@ biconditioned Boltzmann map converges in law in GHP to the Brownian sphere at th
 large-endpoint scale. The boundedness hypothesis tests interior points of each compact
 subset of the punctured closed disk, a weaker condition than the published boundedness
 on compact subsets of the punctured closed disk. -/
-theorem theorem_5_2_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_2_iii_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K) (ρ c α : ℝ)
     (_hρ : 0 < ρ) (_hradius : mapRadius q = ENNReal.ofReal ρ)
     (_hc : 0 < c) (_hα : 0 < α) (_hbounded : MapBoundedAwayFromPole q ρ)
@@ -78,7 +78,7 @@ theorem theorem_5_2_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
 uniform bipartite maps with prescribed edge and vertex counts, with distances rescaled
 by the explicit function of their vertex proportion, converge in law in GHP to the
 Brownian sphere. -/
-theorem theorem_1_2 (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : ℕ → ℕ)
+theorem theorem_1_2_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : ℕ → ℕ)
     (_hK : Tendsto K atTop atTop) (_hF : Tendsto (fun j => n j - K j) atTop atTop) :
     Tendsto (fun j => uniformMapLaw (n j) (K j)
       ((9 * uniformMapScaleFunction ((K j : ℝ) / n j) / (4 * n j)) ^

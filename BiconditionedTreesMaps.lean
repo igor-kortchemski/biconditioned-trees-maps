@@ -7,4 +7,5 @@ public import BiconditionedTreesMaps.Statements.Maps
 public import BiconditionedTreesMaps.Statements.WalksII
 public import BiconditionedTreesMaps.Statements.TreesII
 public import BiconditionedTreesMaps.Statements.MapsII
+public import BiconditionedTreesMaps.Statements.MapsUnconditional
 public import BiconditionedTreesMaps.Defs.MapsGeometry

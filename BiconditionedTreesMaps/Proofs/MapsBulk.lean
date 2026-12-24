@@ -122,7 +122,7 @@ private theorem uniformScale_eq (x : ℝ) :
   push_cast
   ring
 
-private theorem uniformLimit_of_ratio {B : MapLaw} (hIP : MapInvariancePrinciple B)
+private theorem uniformLimit_of_ratio {B : MapLaw} (hT : SphereTransfer B)
     {n K : ℕ → ℕ} (hK : Tendsto K atTop atTop)
     (hF : Tendsto (fun j => n j - K j) atTop atTop)
     (hsize : ∀ j, 0 < K j ∧ K j < n j)
@@ -160,7 +160,7 @@ private theorem uniformLimit_of_ratio {B : MapLaw} (hIP : MapInvariancePrinciple
   rcases eq_or_lt_of_le hτ.1 with hτ0 | hτ0
   · subst τ
     apply htransfer (v := fun j => 8 * (K j : ℝ) / 9) (fun j => by have := hkr j; positivity) ?_
-      (theorem_5_2_ii_proof B hIP q n K hsetup uniformMapRadius_pos
+      (theorem_5_2_ii_of_transfer B hT q n K hsetup uniformMapRadius_pos
         (by norm_num [q, uniformMapWeights]) (by norm_num [q, uniformMapWeights]) hx)
     have hlim := (tendsto_const_nhds (x := (1 : ℝ))).div
       (((tendsto_const_nhds (x := (1 : ℝ))).sub hx).mul
@@ -182,7 +182,7 @@ private theorem uniformLimit_of_ratio {B : MapLaw} (hIP : MapInvariancePrinciple
       apply htransfer (v := fun j => 4 * (1 + (1 / 2 : ℝ)) * (n j : ℝ)^2 /
           (9 * (1 / 2 : ℝ) * ((n j : ℝ) - K j))) (fun j => by
             have := sub_pos.mpr (hklt j); have := hnr j; positivity) ?_
-        (theorem_5_2_iii_proof B hIP q n K hsetup (1 / 4) (1 / 4) (1 / 2)
+        (theorem_5_2_iii_of_transfer B hT q n K hsetup (1 / 4) (1 / 4) (1 / 2)
           (by norm_num) (by rw [example_5_1_proof.2.1, ennreal_quarter]) (by norm_num)
           (by norm_num) example_5_1_proof.2.2.2.2.2.1 example_5_1_proof.2.2.2.2.2.2 hx)
       have hh := hx.div ((continuous_uniformFactor.continuousAt.tendsto.comp hx).const_mul 3)
@@ -209,7 +209,7 @@ private theorem uniformLimit_of_ratio {B : MapLaw} (hIP : MapInvariancePrinciple
       field_simp [(hnr j).ne', (hS j).ne', hfactor, (sub_pos.mpr (hklt j)).ne']
       linear_combination -3 * hA'
     · have hSτ := uniformMapScaleFunction_pos hτ0 hτ1
-      obtain ⟨hb, hbulk⟩ := theorem_5_2_i_proof B hIP q n K hsetup τ uniformMapRadius_pos
+      obtain ⟨hb, hbulk⟩ := theorem_5_2_i_of_transfer B hT q n K hsetup τ uniformMapRadius_pos
         (by simpa only [q, uniform_min, Nat.cast_one, div_one, sub_self] using hτ0)
         (hτ1.trans_le uniform_upper_ge) hx
       obtain ⟨b, hb, hAb⟩ := hb
@@ -248,8 +248,8 @@ private theorem uniformLimit_of_ratio {B : MapLaw} (hIP : MapInvariancePrinciple
         field_simp [hD₁, hD₂]
 
 end MapsBulk
-/-- Theorem 1.2. -/
-theorem theorem_1_2_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : ℕ → ℕ)
+/-- Theorem 1.2, from the transfer of Brownian degree data to the sphere. -/
+theorem theorem_1_2_of_transfer (B : MapLaw) (_hT : SphereTransfer B) (n K : ℕ → ℕ)
     (_hK : Tendsto K atTop atTop) (_hF : Tendsto (fun j => n j - K j) atTop atTop) :
     Tendsto (fun j => uniformMapLaw (n j) (K j)
       ((9 * uniformMapScaleFunction ((K j : ℝ) / n j) / (4 * n j)) ^
@@ -269,7 +269,15 @@ theorem theorem_1_2_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : 
     exact ⟨by positivity, (div_le_one ((Nat.cast_nonneg _).trans_lt hk)).mpr hk.le⟩
   obtain ⟨τ, hτ, v, hv, hlim⟩ := isCompact_Icc.tendsto_subseq hmem
   have hfv := hf.comp hv.tendsto_atTop
-  exact ⟨v, MapsBulk.uniformLimit_of_ratio _hIP (_hK.comp hfv) (_hF.comp hfv)
+  exact ⟨v, MapsBulk.uniformLimit_of_ratio _hT (_hK.comp hfv) (_hF.comp hfv)
     (fun j => hsize (v j)) hτ hlim⟩
+
+/-- Theorem 1.2. -/
+theorem theorem_1_2_proof (B : MapLaw) (_hIP : MapInvariancePrinciple B) (n K : ℕ → ℕ)
+    (_hK : Tendsto K atTop atTop) (_hF : Tendsto (fun j => n j - K j) atTop atTop) :
+    Tendsto (fun j => uniformMapLaw (n j) (K j)
+      ((9 * uniformMapScaleFunction ((K j : ℝ) / n j) / (4 * n j)) ^
+        (1 / 4 : ℝ))) atTop (𝓝 B) :=
+  theorem_1_2_of_transfer B (sphereTransfer_of_invariance _hIP) n K _hK _hF
 
 end BiconditionedTreesMaps

@@ -5,27 +5,50 @@ and limits of biconditioned planar maps”, *Ann. Appl. Probab.* 33(5) (2023), 3
 doi:10.1214/22-AAP1906. The published version governs the numbering and the statements. In
 arXiv:2101.01682v3, titled “Large deviation Local Limit Theorems and limits of biconditioned
 Trees and Maps”, published Lemma 2.2 is Lemma 2.1, Theorem 2.4 is Theorem 2.2, and
-Propositions A.1–A.5 are Propositions 6.1–6.5. Sections 1, 3, 4 and 5 are identical.
+Propositions A.1–A.5 are Propositions 6.1–6.5. The numbering of
+Sections 1, 3, 4 and 5 is identical. In Theorems 1.1 (iii), 3.2 (iii), 4.3 (iii) and 5.2 (iii) the
+published version assumes that the generating function is bounded on compact subsets of the
+punctured closed disk, where arXiv v3 assumes that it is Δ-analytic.
 [Published version](https://doi.org/10.1214/22-AAP1906) · [arXiv version](https://arxiv.org/abs/2101.01682v3)
 
 The MSC2020 primary codes are 60F05, 60F17 and 05C80. The secondary codes are 60D05 and
-05C05. The arXiv category is math.PR. The export is based on development revision `e0c506a`
-with merge `4f36873`.
+05C05. The arXiv category is math.PR. The export is based on development revision `@@DEV@@`.
 
-## Conditional map theorems
+## Map limits
 
-**Theorems 1.2, 5.2 (i)–(iii), 5.4 (i)–(iii) and 5.5 all take
-`MapInvariancePrinciple B` as an explicit hypothesis.** This is the one cited result
-assumed in the formalization. It states the needed prescribed-face-degree results of
-Marzouk, *Ann. H. Lebesgue* 5 (2022), Theorems 1.1–1.3, for bipartite maps with boundary.
-Its three fields give relative compactness at the prescribed scale, convergence to the
-Brownian sphere for negligible perimeter and maximum inner degree, and convergence to the
-Brownian continuum random tree (CRT) for dominating perimeter. The Brownian sphere law
-`B` is a parameter. Quadrangulations of boundary length four meet the sphere field's
-premises, so uniqueness of the weak limit determines any such `B`. The CRT law is
-constructed from the standard Brownian excursion. The finite computations in Examples
-5.1 and 5.3 are proved without this hypothesis.
-[Invariance principle](BiconditionedTreesMaps/Defs/MapsInvariance.lean#L28) · [Uniqueness argument](BiconditionedTreesMaps/Defs/MapsGeometry.lean#L385)
+**Theorems 1.2, 5.2 (i)–(iii) and 5.4 (i), (ii) are proved without any invariance principle as a
+hypothesis.** Their limit is `BrownianMap.sphereLaw E`, the law of the Brownian sphere in the
+library [brownian-map-lean](https://github.com/igor-kortchemski/brownian-map-lean): the quotient of
+the unit interval by the chain pseudometric $D^*$ of a standard Brownian excursion with its Brownian
+labels, with the image of Lebesgue measure. `E` is the law of the labelled excursion, which exists
+and is unique (`BrownianMap.existsUnique_isLabelledExcursionLaw`). Given the face degrees, the
+steps of the coding path of a uniform map are a uniform permutation of a fixed multiset. The
+rescaled coding paths converge to a Brownian bridge, and
+[levy-looptrees-maps](https://github.com/igor-kortchemski/levy-looptrees-maps) transfers this to the
+convergence of the maps. The paper instead cites Marzouk's theorem on maps with
+prescribed face degrees for this step.
+[Statements](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) · [Transfer to the sphere](BiconditionedTreesMaps/Proofs/MapsSphereTransfer.lean)
+
+**Theorem 5.5 has no hypothesis on map limits.** Its tightness comes from the convergence of the
+coding bridges in the stable regime and the limit theorem for maps coded by Lévy bridges in
+levy-looptrees-maps.
+[Tightness](BiconditionedTreesMaps/Proofs/MapsStableTight.lean)
+
+**Theorem 5.4 (iii) takes `MapTreeLimit` as an explicit hypothesis.** This is the one cited result
+assumed in the main statements. It says that maps with prescribed face degrees and a boundary whose
+half-perimeter dominates the degree scale, with distances divided by the square root of the
+perimeter, converge to the Brownian continuum random tree (CRT). It is the part of Marzouk,
+*Ann. H. Lebesgue* 5 (2022), Theorem 1.3, that the proof uses. The CRT law is constructed from the
+standard Brownian excursion.
+[Hypothesis](BiconditionedTreesMaps/Defs/MapsTreeLimit.lean#L20)
+
+The library also keeps these eight theorems for an arbitrary limit law `B` under the full
+prescribed-degree hypothesis `MapInvariancePrinciple B`, as `theorem_1_2_of_invariancePrinciple` and so
+on. In the version of 22 December 2026 of this repository these had the names `theorem_1_2` and so on.
+No Comparator entry selects them.
+[Invariance principle](BiconditionedTreesMaps/Defs/MapsInvariance.lean#L28) · [Conditional statements](BiconditionedTreesMaps/Statements/Maps.lean#L81)
+
+The finite computations in Examples 5.1 and 5.3 have no limit hypotheses.
 
 Finite weighted walk bridges are words with fixed length and sum, with mass proportional
 to the product of the increment weights. Łukasiewicz words encode plane trees and record
@@ -35,7 +58,7 @@ The bridge and tree path statements use the Skorokhod $J_1$ topology. Rooted bip
 maps are dart permutation systems modulo relabelling. The map laws use the entire
 vertex space with graph distance and uniform vertex mass in the
 Gromov–Hausdorff–Prokhorov (GHP) topology. The map proofs transfer the tree estimates
-to prescribed degree profiles and then invoke the corresponding field of the hypothesis.
+to prescribed degree profiles and then apply the convergence above.
 
 ## Statement correspondence
 
@@ -52,7 +75,7 @@ even though there are no limit hypotheses to discharge for their explicit comput
 | Theorem 1.1 (i) | [`theorem_1_1_i`](BiconditionedTreesMaps/Statements/Walks.lean#L22) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
 | Theorem 1.1 (ii) | [`theorem_1_1_ii`](BiconditionedTreesMaps/Statements/Walks.lean#L34) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
 | Theorem 1.1 (iii) | [`theorem_1_1_iii`](BiconditionedTreesMaps/Statements/Walks.lean#L43) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
-| Theorem 1.2 | [`theorem_1_2`](BiconditionedTreesMaps/Statements/Maps.lean#L81) | [`Maps`](BiconditionedTreesMaps/Statements/Maps.lean) | [maps](maps/comparator.json) |
+| Theorem 1.2 | [`theorem_1_2`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L79) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps](maps/comparator.json) |
 | Lemma 2.2 (i) | [`lemma_2_2_i`](BiconditionedTreesMaps/Statements/WalksII.lean#L18) | [`WalksII`](BiconditionedTreesMaps/Statements/WalksII.lean) | [walks-ii](walks-ii/comparator.json) |
 | Lemma 2.2 (ii) | [`lemma_2_2_ii`](BiconditionedTreesMaps/Statements/WalksII.lean#L33) | [`WalksII`](BiconditionedTreesMaps/Statements/WalksII.lean) | [walks-ii](walks-ii/comparator.json) |
 | Theorem 2.4 | [`theorem_2_4`](BiconditionedTreesMaps/Statements/Walks.lean#L53) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
@@ -76,14 +99,14 @@ even though there are no limit hypotheses to discharge for their explicit comput
 | Theorem 4.4 (ii) | [`theorem_4_4_ii`](BiconditionedTreesMaps/Statements/TreesII.lean#L70) | [`TreesII`](BiconditionedTreesMaps/Statements/TreesII.lean) | [trees-ii](trees-ii/comparator.json) |
 | Theorem 4.4 (iii) | [`theorem_4_4_iii`](BiconditionedTreesMaps/Statements/TreesII.lean#L89) | [`TreesII`](BiconditionedTreesMaps/Statements/TreesII.lean) | [trees-ii](trees-ii/comparator.json) |
 | Example 5.1 | [`example_5_1`](BiconditionedTreesMaps/Statements/Maps.lean#L16) | [`Maps`](BiconditionedTreesMaps/Statements/Maps.lean) | [maps](maps/comparator.json) |
-| Theorem 5.2 (i) | [`theorem_5_2_i`](BiconditionedTreesMaps/Statements/Maps.lean#L36) | [`Maps`](BiconditionedTreesMaps/Statements/Maps.lean) | [maps](maps/comparator.json) |
-| Theorem 5.2 (ii) | [`theorem_5_2_ii`](BiconditionedTreesMaps/Statements/Maps.lean#L52) | [`Maps`](BiconditionedTreesMaps/Statements/Maps.lean) | [maps](maps/comparator.json) |
-| Theorem 5.2 (iii) | [`theorem_5_2_iii`](BiconditionedTreesMaps/Statements/Maps.lean#L66) | [`Maps`](BiconditionedTreesMaps/Statements/Maps.lean) | [maps](maps/comparator.json) |
+| Theorem 5.2 (i) | [`theorem_5_2_i`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L31) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps](maps/comparator.json) |
+| Theorem 5.2 (ii) | [`theorem_5_2_ii`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L48) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps](maps/comparator.json) |
+| Theorem 5.2 (iii) | [`theorem_5_2_iii`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L63) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps](maps/comparator.json) |
 | Example 5.3 | [`example_5_3`](BiconditionedTreesMaps/Statements/MapsII.lean#L21) | [`MapsII`](BiconditionedTreesMaps/Statements/MapsII.lean) | [stable-weights](stable-weights/comparator.json) |
-| Theorem 5.4 (i) | [`theorem_5_4_i`](BiconditionedTreesMaps/Statements/MapsII.lean#L51) | [`MapsII`](BiconditionedTreesMaps/Statements/MapsII.lean) | [maps-ii](maps-ii/comparator.json) |
-| Theorem 5.4 (ii) | [`theorem_5_4_ii`](BiconditionedTreesMaps/Statements/MapsII.lean#L68) | [`MapsII`](BiconditionedTreesMaps/Statements/MapsII.lean) | [maps-ii](maps-ii/comparator.json) |
-| Theorem 5.4 (iii) | [`theorem_5_4_iii`](BiconditionedTreesMaps/Statements/MapsII.lean#L90) | [`MapsII`](BiconditionedTreesMaps/Statements/MapsII.lean) | [maps-ii](maps-ii/comparator.json) |
-| Theorem 5.5 | [`theorem_5_5`](BiconditionedTreesMaps/Statements/MapsII.lean#L113) | [`MapsII`](BiconditionedTreesMaps/Statements/MapsII.lean) | [maps-ii](maps-ii/comparator.json) |
+| Theorem 5.4 (i) | [`theorem_5_4_i`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L90) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps-ii](maps-ii/comparator.json) |
+| Theorem 5.4 (ii) | [`theorem_5_4_ii`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L108) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps-ii](maps-ii/comparator.json) |
+| Theorem 5.4 (iii) | [`theorem_5_4_iii`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L131) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps-ii](maps-ii/comparator.json) |
+| Theorem 5.5 | [`theorem_5_5`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean#L153) | [`MapsUnconditional`](BiconditionedTreesMaps/Statements/MapsUnconditional.lean) | [maps-ii](maps-ii/comparator.json) |
 | Proposition A.1 | [`proposition_A_1`](BiconditionedTreesMaps/Statements/Walks.lean#L144) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
 | Proposition A.2 | [`proposition_A_2`](BiconditionedTreesMaps/Statements/Walks.lean#L155) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
 | Proposition A.3 | [`proposition_A_3`](BiconditionedTreesMaps/Statements/Walks.lean#L164) | [`Walks`](BiconditionedTreesMaps/Statements/Walks.lean) | [walks](comparator.json) |
@@ -288,10 +311,10 @@ reached by those results. The table counts only the paper declarations.
 
 | Entry | Challenge | Paper declarations | Definition holes |
 | --- | --- | ---: | --- |
-| [main](main/comparator.json) | [BiconditionedTreesMapsChallengeMain](BiconditionedTreesMapsChallengeMain.lean) | 4 | GHP pseudometric, connected-graph metric, coding pseudometric and Brownian bridge law |
+| [main](main/comparator.json) | [BiconditionedTreesMapsChallengeMain](BiconditionedTreesMapsChallengeMain.lean) | 4 | GHP pseudometric, connected-graph metric and Brownian bridge law |
 | [walks](comparator.json) | [BiconditionedTreesMapsChallenge](BiconditionedTreesMapsChallenge.lean) | 11 | None |
 | [bridges](bridges/comparator.json) | [BiconditionedTreesMapsChallengeBridges](BiconditionedTreesMapsChallengeBridges.lean) | 7 | Skorokhod metric and Brownian bridge law |
-| [maps](maps/comparator.json) | [BiconditionedTreesMapsChallengeMaps](BiconditionedTreesMapsChallengeMaps.lean) | 5 | GHP pseudometric, connected-graph metric, coding pseudometric and Brownian bridge law |
+| [maps](maps/comparator.json) | [BiconditionedTreesMapsChallengeMaps](BiconditionedTreesMapsChallengeMaps.lean) | 5 | GHP pseudometric, connected-graph metric and Brownian bridge law |
 | [walks-ii](walks-ii/comparator.json) | [BiconditionedTreesMapsChallengeWalksII](BiconditionedTreesMapsChallengeWalksII.lean) | 7 | Skorokhod metric and Brownian bridge law |
 | [trees-ii](trees-ii/comparator.json) | [BiconditionedTreesMapsChallengeTreesII](BiconditionedTreesMapsChallengeTreesII.lean) | 5 | Skorokhod metric and Brownian bridge law |
 | [maps-ii](maps-ii/comparator.json) | [BiconditionedTreesMapsChallengeMapsII](BiconditionedTreesMapsChallengeMapsII.lean) | 4 | GHP pseudometric, connected-graph metric, coding pseudometric and Brownian bridge law |
@@ -305,16 +328,20 @@ reached by those results. The table counts only the paper declarations.
 - In **main**, **maps** and **maps-ii**, `BGW.MetricMeasure.MeasuredGHSpace.dist_toMeasuredGHSpace`
   fixes the GHP pseudometric by the common-embedding infimum on representatives.
   `SimpleGraph.Connected.metricSpace_dist` fixes the metric for each connectedness
-  witness by shortest-path distance. `BGW.ContinuumTrees.Coding.dist_point`
-  fixes the coding pseudometric by the path values and the interval minimum.
-  Extensionality pins each entire metric or pseudometric structure.
-  `BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff` fixes the Brownian bridge
-  law by the same Gaussian characterization.
+  witness by shortest-path distance. Extensionality pins each entire metric or
+  pseudometric structure. `BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff` fixes the
+  Brownian bridge law by the same Gaussian characterization. In **maps-ii**,
+  `BGW.ContinuumTrees.Coding.dist_point` also fixes the pseudometric that codes the
+  Brownian tree, by the path values and the interval minimum.
+- The Brownian sphere is not a hole: these three Challenges define it in full, from the
+  excursion and its labels to the quotient metric measure space. The facts needed by the
+  construction are stated there with `sorry`, marked `construction hole`, and selected as
+  theorems, so that Comparator checks them against the library.
 - The documented `run_cmd` calls use Lean definition-height overrides to
   match the elaborated dependencies. **Bridges**, **walks-ii** and **trees-ii**
   set height 53 for the Brownian bridge law so that dependent bridge or
   excursion definitions retain the development's heights. **Main**, **maps** and
-  **maps-ii** use that override for the excursion and CRT law, set height 34
+  **maps-ii** use that override for the excursion law, set height 34
   for the GHP pseudometric so the Borel instance uses the original height,
   and set height zero for the rooted-map isomorphism relation and `faceDegree`
   to match the imported bodies' visibility for the setoid and face statistics.
@@ -322,24 +349,18 @@ reached by those results. The table counts only the paper declarations.
 
 ## Verification
 
-**22 December 2026, source commit `c91fcbe`: GitHub Actions CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932573867)), and the official Palomar full mechanical preflight (pipeline `d066dab`) passed for all seven entries, with the Lean kernel, con-ron and NanoDa accepting: [walks](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932620311), [bridges](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932625619), [maps](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932631202), [walks-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932637218), [trees-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932643189), [maps-ii](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932649207), [stable-weights](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/50932654705). The main-results entry `main` was added in commit `1e92209`, on which CI passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/51025618691)) and the official Palomar full mechanical preflight of `main` passed ([run](https://github.com/igor-kortchemski/biconditioned-trees-maps/actions/runs/51025645933)), with the Lean kernel, con-ron and NanoDa accepting. Later commits change documentation only. These preflights are the submitter's, distinct from Palomar's own verification of a submitted commit.**
+@@STATUS@@
 
 | Check | Evidence |
 | --- | --- |
-| Statement freeze records | Checked for all 40 declarations in December 2026. |
-| Local statement comparison and permitted axioms | All eight entries passed in December 2026, in the development repository. |
-| Local kernel replay | All eight Solutions passed leanchecker and NanoDa replay in the same development verification. |
-| Strict library and Solution build | The development library passed `lake build --wfail`. On 22 December 2026 the library and the first seven Solution targets passed a strict build with the export's local cache. |
-| Challenge elaboration | The first seven exported Challenge targets built locally on 22 December 2026. The holes in these modules are intentional. |
-| Direct axiom check | The CI step's command was run locally on the export on 22 December 2026. All 40 declarations reported exactly the permitted axioms `propext`, `Classical.choice` and `Quot.sound`. |
-| Static source inspection | All selected names have a declaration line in their Challenge according to the static anchor check. All Lean files have module headers. Each Challenge is within 1,000 lines and 100 KiB. |
+@@TABLE@@
 
 The local comparison and replay use the development evidence listed above. From a public
 checkout, use the Lake Comparator command in the README or the official Palomar workflow.
 [Verification commands](README.md#verify)
 
 The CI job elaborates each Challenge
-and checks the theorem axioms with `#print axioms` in a temporary Lean file.
+and checks the axioms of the 40 paper declarations and the eight conditional map theorems with `#print axioms` in a temporary Lean file.
 The Palomar workflow runs the full mechanical verifier for one entry per dispatch,
 with a pin shared by the workflow reference and pipeline input.
 [CI build and axiom check](.github/workflows/lean_action_ci.yml) · [Palomar workflow](.github/workflows/palomar.yml)
@@ -364,11 +385,15 @@ Astra, acting under the same delegation, approved the following 17 later stateme
 before their proof work on 21 December 2026. Lemma 2.2 (i)–(ii), Theorem 3.2 (i),
 Propositions 3.4–3.6, Theorem 3.3 (iii), Theorem 4.3 (i) and the restated (iii),
 Theorem 4.4 (i)–(iii), Example 5.3, Theorem 5.4 (i)–(iii), and Theorem 5.5.
+On 24 December 2026 Igor Kortchemski approved the eight map statements that replace the ones
+under `MapInvariancePrinciple` (Theorems 1.2, 5.2 (i)–(iii), 5.4 (i)–(iii) and 5.5), after a review by
+Astra and before proof work. Kimi and DeepSeek wrote the new proofs, with parts by Claude, and
+Sonnet re-audited each of them.
 No human review of the proofs is claimed.
 
-The project uses the `bgw` Lake dependency
-[random-trees-lean v1.1.2](https://github.com/igor-kortchemski/random-trees-lean/tree/2c870a62a4ce3c51a451342f7d4431b7d3a559c1),
-at commit `2c870a62a4ce3c51a451342f7d4431b7d3a559c1`. That version was released for
-this project and includes nineteen public computation lemmas for maps. The
-[Lean toolchain](lean-toolchain) and [Lake manifest](lake-manifest.json) specify
-the build inputs.
+The project uses three Lean libraries as Lake dependencies, pinned in the
+[Lake manifest](lake-manifest.json) with the [Lean toolchain](lean-toolchain):
+
+- `bgw`, [random-trees-lean v1.1.3](https://github.com/igor-kortchemski/random-trees-lean/tree/00c8fa9588371dbdf4b4badb2f446110bf65d920);
+- `brownianMap`, [brownian-map-lean v0.2.0](https://github.com/igor-kortchemski/brownian-map-lean/tree/07325bb0267b1f2f2d9bcab68c39e87285e96d1d), for the Brownian sphere;
+- `levyMaps`, [levy-looptrees-maps](https://github.com/igor-kortchemski/levy-looptrees-maps/tree/4b7fa25f0476f054d0e64ef719c759f8b61ee109), for the limits of maps coded by bridges.

@@ -54,7 +54,7 @@ theorem exists_largestBoundaryRow {n K : ℕ} (d : RealizedProfile n K)
 
 /-- The uniform all-face profile laws converge to the CRT when the largest face
 accounts for the asymptotic factorial moment and the remaining profile contains a nondigon. -/
-theorem tree_uniformProfile {B : MapLaw} (hIP : MapInvariancePrinciple B)
+theorem tree_uniformProfile (hTree : MapTreeLimit)
     {n K : ℕ → ℕ} (d : (j : ℕ) → RealizedProfile (n j) (K j))
     (hK : Tendsto K atTop atTop) (hF : Tendsto (fun j => n j - K j) atTop atTop)
     {s : ℕ → ℝ} (hs : ∀ j, 0 < s j) (hsTop : Tendsto s atTop atTop)
@@ -121,7 +121,7 @@ theorem tree_uniformProfile {B : MapLaw} (hIP : MapInvariancePrinciple B)
       (s (j + J))^2) atTop (𝓝 1) :=
     (hsquare.comp hshift).congr (fun j => by dsimp only [Function.comp_apply]; rw [← ha j])
   have hσ := sigma_div_tendsto_zero a (fun j => hs (j + J)) (hsTop.comp hshift) hpa hMa
-  refine (tree_boundary_referenceScale hIP a hT hg (fun j => hs (j + J)) hpa hσ).congr ?_
+  refine (tree_boundary_referenceScale hTree a hT hg (fun j => hs (j + J)) hpa hσ).congr ?_
   intro j
   exact (scaledProfileLaw_eq_boundaryLaw (d (j + J)) (a j) (ha j) (hn j)
     (by simpa only [BoundaryRow.verticesSubOne, (a j).inner_card] using haK j) _ _).symm

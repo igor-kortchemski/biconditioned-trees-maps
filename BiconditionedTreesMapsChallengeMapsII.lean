@@ -1,29 +1,35 @@
-/- Portions from random-trees-lean, copyright (c) 2026 Igor Kortchemski.
-Released under the Apache 2.0 license. -/
+/-
+Portions from random-trees-lean, copyright (c) 2026 Igor Kortchemski.
+Copyright (c) 2026 Igor Kortchemski; excerpts on Brownian motion: copyright (c) 2023, 2025 Rémy Degenne.
+Released under the Apache 2.0 license as described in the file LICENSE.
+Authors: Igor Kortchemski; for the excerpts, Rémy Degenne and Peter Pfaffelhuber
+-/
 module
 
 public import Mathlib
+import all Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
-Rooted bipartite maps are encoded by dart permutations modulo relabelling.
-Boltzmann weights are products over face half-degrees. The laws use the
-whole vertex metric space with uniform mass and the GHP topology.
-`MapInvariancePrinciple` is an explicit hypothesis supplying Marzouk's
-prescribed-degree limit results. Its sphere field characterizes the Brownian
-sphere parameter, since quadrangulations with boundary length four meet its
-premises and their laws have at most one limit.
+The statements and their numbers are those of the published paper: Igor Kortchemski and
+Cyril Marzouk, Ann. Appl. Probab. 33(5) (2023), 3755–3802. Theorem 5.4 (iii) corrects
+the printed statement, as its docstring explains.
 
-Four definition holes are pinned by compared characterizations.
-Every measured-space class has a representative. `dist_toMeasuredGHSpace`
-fixes its GHP distances by the common-embedding infimum. `metricSpace_dist` fixes the metric for each connectedness
-witness by shortest-path distance. `dist_point` fixes the coding pseudometric
-using the path values and the interval minimum. In each case the distance
-determines the entire (pseudo)metric structure by extensionality.
-`maps_law_eq_iff` fixes all finite-dimensional Gaussian marginals by their means
-and covariances. Evaluation cylinders generate the continuous-path Borel
-σ-algebra, so those marginals determine the Brownian bridge law.
+Boltzmann-weighted rooted bipartite maps with prescribed numbers of edges and vertices,
+and uniform maps with a boundary and prescribed face degrees, are encoded by dart
+permutations modulo relabelling. Theorems 5.4 (i), (ii) and 5.5 have no unproved
+hypothesis; the limit in Theorem 5.4 (i), (ii) is the Brownian sphere of the library
+`BrownianMap`. Theorem 5.4 (iii) keeps one named hypothesis, `MapTreeLimit`: convergence
+to the Brownian CRT, a cited result that is not proved here.
+
+Four definitions are left as holes and determined by selected theorems: the GHP
+pseudometric (`dist_toMeasuredGHSpace`, an infimum over common isometric embeddings),
+the path metric of a connected graph (`metricSpace_dist`), the Brownian bridge law
+(`maps_law_eq_iff`, by its Gaussian marginals, means and covariances) and the coding
+pseudometric of an excursion (`dist_point`). The Brownian sphere is
+coded by a law `E` with `IsLabelledExcursionLaw E` (a Brownian excursion with its Brownian
+labels); `existsUnique_isLabelledExcursionLaw` states that there is exactly one such law.
+The holes marked "construction hole" are proofs used inside its definition.
 -/
-
 @[expose] public section
 noncomputable section
 universe u
@@ -36,9 +42,7 @@ set_option linter.style.longLine false
 set_option maxHeartbeats 0
 open MeasureTheory ProbabilityTheory Filter Set Metric
 open scoped ProbabilityTheory ENNReal NNReal BigOperators Topology Asymptotics
--- Reached theorem bodies are compared under their original names. Elaborate the
--- proofs locally, normalize universe levels, and add kernel-checked declarations
--- with the private auxiliary names used by the development and dependency.
+-- Reached theorem bodies are compared under their original names; private auxiliaries are added locally.
 open Lean Elab Command in
 private meta def reachedName (name : String) : Name :=
   (name.splitOn ".").foldl (fun n part =>
@@ -104,19 +108,6 @@ def RawOrientedRootedMapIso {m : ℕ} (R S : RawOrientedRootedMap m) : Prop :=
     (_hα : ∀ d, e (R.rotation.edge d) = S.rotation.edge (e d))
     (_hσ : ∀ d, e (R.rotation.vertex d) = S.rotation.vertex (e d)),
     e R.rootDart = S.rootDart
-theorem rawOrientedRootedMapIso_equivalence (m : ℕ) :
-    Equivalence (@RawOrientedRootedMapIso m) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro R; exact ⟨Equiv.refl _, fun _ => rfl, fun _ => rfl, rfl⟩
-  · rintro R S ⟨e, hα, hσ, hr⟩; have hα' : ∀ d, e.symm (S.rotation.edge d) = R.rotation.edge (e.symm d) := by
-      intro d; apply e.injective; simpa using (hα (e.symm d)).symm
-    have hσ' : ∀ d, e.symm (S.rotation.vertex d) = R.rotation.vertex (e.symm d) := by
-      intro d; apply e.injective; simpa using (hσ (e.symm d)).symm
-    exact ⟨e.symm, hα', hσ', by apply e.injective; simpa using hr.symm⟩
-  · rintro R S T ⟨e, hα, hσ, hr⟩ ⟨e', hα', hσ', hr'⟩; refine ⟨e.trans e', ?_, ?_, ?_⟩
-    · intro d; simp only [Equiv.trans_apply, hα, hα']
-    · intro d; simp only [Equiv.trans_apply, hσ, hσ']
-    · simp only [Equiv.trans_apply, hr, hr']
 namespace OrientedRootedBipartiteMap
 theorem rawOrientedRootedMapIso_iff {m : ℕ} {R S : RawOrientedRootedMap m} :
     RawOrientedRootedMapIso R S ↔ ∃ e : Fin (2 * m) ≃ Fin (2 * m),
@@ -127,23 +118,11 @@ theorem rawOrientedRootedMapIso_iff {m : ℕ} {R S : RawOrientedRootedMap m} :
   · rintro ⟨e, hα, hσ, hr⟩; exact ⟨e, hα, hσ, hr⟩
   · rintro ⟨e, hα, hσ, hr⟩; exact ⟨e, hα, hσ, hr⟩
 end OrientedRootedBipartiteMap
-theorem finite_rawOrientedRootedMap (m : ℕ) : Finite (RawOrientedRootedMap m) := by
-  let _ : Finite (BDGJSRotationSystem m) :=
-    Finite.of_injective (fun R => (R.edge, R.vertex)) (by
-      intro R S h; have he := congrArg Prod.fst h; have hv := congrArg Prod.snd h; cases R; cases S; cases he; cases hv
-      rfl)
-  let E : RawOrientedRootedMap m ≃ BDGJSRotationSystem m × Fin (2 * m) :=
-    { toFun := fun R => (R.rotation, R.rootDart)
-      invFun := fun x => { rotation := x.1, rootDart := x.2 }
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  exact Finite.of_equiv _ E.symm
 def faceDegree {m : ℕ} {R : BDGJSRotationSystem m} (f : OrbitClass (facePerm R)) : ℕ := Nat.card {d // orbit (facePerm R) d = f}
-theorem faceDegree_eq_natCard_orbit {m : ℕ} {R : BDGJSRotationSystem m} (f : OrbitClass (facePerm R)) :
-    faceDegree f = Nat.card {d : Fin (2 * m) // orbit (facePerm R) d = f} := by rw [faceDegree]
 end BGW.RandomMaps
 namespace BGW.MetricMeasure
 variable {X Y : Type u} [MetricSpace X] [MeasurableSpace X] [MetricSpace Y] [MeasurableSpace Y]
+/-- The set of sums of the Hausdorff and Lévy–Prokhorov costs over common isometric embeddings. -/
 @[nolint unusedArguments]
 def ghpCosts [CompactSpace X] [BorelSpace X] [CompactSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set ℝ :=
   {r | ∃ Z : Type u, ∃ m : MetricSpace Z,
@@ -210,8 +189,6 @@ noncomputable instance instMeasurableSpace : MeasurableSpace MeasuredGHSpace.{u}
 instance instBorelSpace : BorelSpace MeasuredGHSpace.{u} := ⟨rfl⟩
 theorem dist_toMeasuredGHSpace (X Y : CompactMeasuredSpace.{u}) :
     dist (toMeasuredGHSpace X) (toMeasuredGHSpace Y) = CompactMeasuredSpace.distance X Y := by sorry
-theorem toMeasuredGHSpace_eq_iff (X Y : CompactMeasuredSpace.{u}) :
-    toMeasuredGHSpace X = toMeasuredGHSpace Y ↔ CompactMeasuredSpace.MeasuredIsometry X Y := Quotient.eq
 end MeasuredGHSpace
 namespace RootedCompactMeasuredSpace
 def MeasuredIsometry (X Y : RootedCompactMeasuredSpace.{u}) : Prop :=
@@ -361,10 +338,7 @@ def mapOrbitEquiv {D : Type*} {f g : Equiv.Perm D}
     rw [← hc, Equiv.Perm.sameCycle_conj]
     simp
   exact Quotient.congr e hcycle
-theorem mapsRootedIso_equivalence (m : ℕ) : Equivalence (@RawOrientedRootedMapIso m) := rawOrientedRootedMapIso_equivalence m
--- These BGW bodies are hidden when the development imports them. Ignore the
--- local height of the rooted-map relation when Lean computes the setoid height,
--- and the local height of faceDegree when it computes the face statistics' heights.
+theorem mapsRootedIso_equivalence (m : ℕ) : Equivalence (@RawOrientedRootedMapIso m) := by sorry
 run_cmd Lean.modifyEnv fun env =>
   let env := Lean.setDefHeightOverride env `BGW.RandomMaps.RawOrientedRootedMapIso 0
   Lean.setDefHeightOverride env `BGW.RandomMaps.faceDegree 0
@@ -382,9 +356,7 @@ theorem mapsRawVertexCount_iso {m : ℕ} {R S : RawOrientedRootedMap m}
 def mapsVertexCount {m : ℕ} : MapsRootedMap m → ℕ :=
   MapsRootedMap.elim (fun R => mapsRawVertexCount R.rotation) (fun _ _ => mapsRawVertexCount_iso)
 abbrev MapsRootedCell (n K : ℕ) := {M : MapsRootedMap (n - 1) // mapsVertexCount M = K + 1}
-theorem mapsRootedFinite (m : ℕ) : Finite (MapsRootedMap m) :=
-  letI := finite_rawOrientedRootedMap m
-  Quotient.finite _
+theorem mapsRootedFinite (m : ℕ) : Finite (MapsRootedMap m) := by sorry
 instance mapsRootedCellFintype (n K : ℕ) : Fintype (MapsRootedCell n K) :=
   letI := mapsRootedFinite (n - 1)
   Fintype.ofFinite _
@@ -413,53 +385,12 @@ def mapsRotationGraph {m : ℕ} (R : BDGJSRotationSystem m) : SimpleGraph (Orbit
   Adj := mapsRotationAdj R
   symm := mapsRotationAdj_symm R
   loopless := mapsRotationAdj_irrefl R
-theorem mapsFacePerm_eq {m : ℕ} (R : BDGJSRotationSystem m) :
-    facePerm R = R.edge.trans R.vertex := rfl
-theorem mapsRotationGraph_connected {m : ℕ} (R : BDGJSRotationSystem m) : (mapsRotationGraph R).Connected := by
-  cases m with
-  | zero =>
-    have emptyOrbit (f : Equiv.Perm (Fin 0)) : IsEmpty (OrbitClass f) :=
-      ⟨fun q => Quotient.inductionOn q (fun d => Fin.elim0 d)⟩
-    have h := R.genus_zero; have hvc : Nat.card (OrbitClass R.vertex) = 0 := @Nat.card_of_isEmpty _ (emptyOrbit R.vertex)
-    have hfc : Nat.card (OrbitClass (facePerm R)) = 0 := @Nat.card_of_isEmpty _ (emptyOrbit (facePerm R))
-    rw [← mapsFacePerm_eq, hvc, hfc] at h; omega
-  | succ m =>
-    let root : Fin (2 * (m + 1)) := ⟨0, by omega⟩; refine { nonempty := ⟨orbit R.vertex root⟩, preconnected := ?_ }
-    intro v w; refine Quotient.inductionOn₂ v w ?_
-    intro d e
-    obtain ⟨gs, hgs, hd⟩ := R.connected d e; have hstep (g : Equiv.Perm (Fin (2 * (m + 1)))) (hg : g ∈ gs)
-        (x : Fin (2 * (m + 1))) :
-        (mapsRotationGraph R).Reachable (orbit R.vertex x)
-          (orbit R.vertex (g x)) := by
-      rcases hgs g hg with rfl | rfl | rfl | rfl
-      · exact (show (mapsRotationGraph R).Adj _ _ from ⟨x, rfl, rfl⟩).reachable
-      · have ha : (mapsRotationGraph R).Adj (orbit R.vertex (R.edge.symm x))
-            (orbit R.vertex x) :=
-          ⟨R.edge.symm x, rfl, by rw [R.edge.apply_symm_apply]⟩
-        exact ha.reachable.symm
-      · rw [show orbit R.vertex (R.vertex x) = orbit R.vertex x from
-          Quotient.sound (R.vertex.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl _ x))]
-      · rw [show orbit R.vertex (R.vertex.symm x) = orbit R.vertex x from
-          Quotient.sound (R.vertex.sameCycle_symm_apply_left.mpr (Equiv.Perm.SameCycle.refl _ x))]
-    have hreach : ∀ (l : List (Equiv.Perm (Fin (2 * (m + 1))))), l ⊆ gs →
-        ∀ x : Fin (2 * (m + 1)), (mapsRotationGraph R).Reachable
-          (orbit R.vertex x)
-          (orbit R.vertex (l.foldl (fun x g => g x) x)) := by
-      intro l
-      induction l with
-      | nil => intro hl x; exact .rfl
-      | cons g l ih =>
-        intro hl x; exact (hstep g (hl (List.mem_cons_self)) x).trans
-          (ih (fun a ha => hl (List.mem_cons_of_mem g ha)) (g x))
-    rw [← hd]; exact hreach gs (fun _ h => h) d
-theorem mapsRawVertexNonempty {m : ℕ} (R : RawOrientedRootedMap m) :
-    Nonempty (OrbitClass R.rotation.vertex) := ⟨orbit R.rotation.vertex R.rootDart⟩
+theorem mapsRawVertexNonempty {m : ℕ} (R : RawOrientedRootedMap m) : Nonempty (OrbitClass R.rotation.vertex) := ⟨orbit R.rotation.vertex R.rootDart⟩
 theorem mapsRawConnected {m : ℕ} (R : RawOrientedRootedMap m) :
-    (mapsRotationGraph R.rotation).Connected := mapsRotationGraph_connected R.rotation
+    (mapsRotationGraph R.rotation).Connected := by sorry
 @[instance_reducible] def mapsRawVertexMetric {m : ℕ} (R : RawOrientedRootedMap m) :
     MetricSpace (OrbitClass R.rotation.vertex) := SimpleGraph.Connected.metricSpace (mapsRawConnected R)
-theorem mapsRawVertexFinite {m : ℕ} (R : RawOrientedRootedMap m) :
-    Finite (OrbitClass R.rotation.vertex) := inferInstance
+theorem mapsRawVertexFinite {m : ℕ} (R : RawOrientedRootedMap m) : Finite (OrbitClass R.rotation.vertex) := inferInstance
 theorem mapsRawVertexCompact {m : ℕ} (R : RawOrientedRootedMap m) :
     @CompactSpace (OrbitClass R.rotation.vertex)
       (mapsRawVertexMetric R).toUniformSpace.toTopologicalSpace := by
@@ -483,85 +414,25 @@ def rawMapSpace {m : ℕ} (R : RawOrientedRootedMap m) : CompactMeasuredSpace.{0
   @CompactMeasuredSpace.of V mapsVertexMetric mapsVertexNonempty mapsVertexCompact
     mapsVertexMeasurable mapsVertexBorel
     (@pmfLaw V mapsVertexMeasurable (@uniformPMF V mapsVertexFintype mapsVertexNonempty))
-private def mapsGraphIso {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2*m) ≃ Fin (2*m))
-    (ha : ∀ d, e (R.edge d) = S.edge (e d)) (hv : ∀ d, e (R.vertex d) = S.vertex (e d)) :
-    mapsRotationGraph R ≃g mapsRotationGraph S := by
-  let E := mapOrbitEquiv e hv; refine ⟨E, fun {a b} => ?_⟩; constructor
-  · rintro ⟨d, hd, hd'⟩; refine ⟨e.symm d, E.injective ?_, E.injective ?_⟩
-    · change orbit S.vertex (e (e.symm d)) = E a; simpa using hd
-    · change orbit S.vertex (e (R.edge (e.symm d))) = E b; simpa [ha] using hd'
-  · rintro ⟨d, rfl, rfl⟩; refine ⟨e d, rfl, ?_⟩; change orbit S.vertex (S.edge (e d)) = orbit S.vertex (e (R.edge d))
-    rw [ha]
-private theorem mapsDist_le {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (hG : G.Connected) (e : G ≃g H) (u v : V) : H.dist (e u) (e v) ≤ G.dist u v := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v; simpa [hp] using SimpleGraph.dist_le (p.map e.toHom)
-private theorem rawMapSpace_iso {m : ℕ} {R S : RawOrientedRootedMap m}
-    (h : RawOrientedRootedMapIso R S) : (rawMapSpace R).MeasuredIsometry (rawMapSpace S) := by
-  obtain ⟨e, he, hv, _⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h; let F := mapsGraphIso e he hv
-  let I : rawMapSpace R ≃ᵢ rawMapSpace S :=
-    ⟨F.toEquiv, Isometry.of_dist_eq fun a b => by
-      change ((mapsRotationGraph S.rotation).dist (F a) (F b) : ℝ) =
-        ((mapsRotationGraph R.rotation).dist a b : ℝ)
-      exact_mod_cast le_antisymm (mapsDist_le (mapsRotationGraph_connected _) F a b)
-        (by
-          have hback := mapsDist_le (mapsRotationGraph_connected _) F.symm (F a) (F b)
-          rw [show F.symm (F a) = a from F.toEquiv.symm_apply_apply a,
-            show F.symm (F b) = b from F.toEquiv.symm_apply_apply b] at hback
-          exact hback)⟩
-  refine ⟨I, ?_⟩; let _ : Fintype (rawMapSpace R) := Fintype.ofFinite (OrbitClass R.rotation.vertex)
-  let _ : Fintype (rawMapSpace S) := Fintype.ofFinite (OrbitClass S.rotation.vertex)
-  change Measure.map I (pmfLaw uniformPMF : ProbabilityMeasure (rawMapSpace R)).val =
-    (pmfLaw uniformPMF : ProbabilityMeasure (rawMapSpace S)).val
-  rw [pmfLaw, pmfLaw, PMF.toMeasure_map _ _ I.continuous.measurable]; congr 1
-  ext b
-  rw [PMF.map_apply, tsum_fintype, Finset.sum_eq_single (I.symm b)]
-  · rw [ite_eq_left (I.apply_symm_apply b).symm, uniformPMF_apply, uniformPMF_apply,
-      Fintype.card_congr I.toEquiv]
-  · intro a _ ha; exact ite_eq_right (fun hab => ha (I.injective (hab.symm.trans (I.apply_symm_apply b).symm)))
-  · simp
 theorem rawMapSpace_eq_of_iso {m : ℕ} (R S : RawOrientedRootedMap m) (h : RawOrientedRootedMapIso R S) :
-    toMeasuredGHSpace (rawMapSpace R) = toMeasuredGHSpace (rawMapSpace S) :=
-  (MeasuredGHSpace.toMeasuredGHSpace_eq_iff _ _).mpr (rawMapSpace_iso h)
+    toMeasuredGHSpace (rawMapSpace R) = toMeasuredGHSpace (rawMapSpace S) := by sorry
 def mapSpace {m : ℕ} : MapsRootedMap m → MeasuredGHSpace.{0} :=
   MapsRootedMap.elim (fun R => toMeasuredGHSpace (rawMapSpace R))
     rawMapSpace_eq_of_iso
-theorem mapsRawFaceFinite {m : ℕ} (R : BDGJSRotationSystem m) :
-    Finite (OrbitClass (facePerm R)) := inferInstance
+theorem mapsRawFaceFinite {m : ℕ} (R : BDGJSRotationSystem m) : Finite (OrbitClass (facePerm R)) := inferInstance
 def rawHalfDegrees {m : ℕ} (R : BDGJSRotationSystem m) : Multiset ℕ :=
   letI _mapsFaceFinite := mapsRawFaceFinite R
   letI mapsFaceFintype : Fintype (OrbitClass (facePerm R)) := Fintype.ofFinite _
   (@Finset.univ _ mapsFaceFintype).val.map (fun f => faceDegree f / 2)
-private theorem mapsFacePerm_conj {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2 * m) ≃ Fin (2 * m))
-    (ha : ∀ d, e (R.edge d) = S.edge (e d)) (hv : ∀ d, e (R.vertex d) = S.vertex (e d)) :
-    ∀ d, e (facePerm R d) = facePerm S (e d) := by
-  intro d; simp [mapsFacePerm_eq, ha, hv]
-private theorem mapsFaceDegree_conj {m : ℕ} {R S : BDGJSRotationSystem m} (e : Fin (2 * m) ≃ Fin (2 * m))
-    (hf : ∀ d, e (facePerm R d) = facePerm S (e d)) (f : OrbitClass (facePerm R)) :
-    faceDegree f = faceDegree (mapOrbitEquiv e hf f) := by
-  rw [faceDegree_eq_natCard_orbit, faceDegree_eq_natCard_orbit]; apply Nat.card_congr (e.subtypeEquiv ?_); intro d
-  let E := mapOrbitEquiv e hf; change orbit (facePerm R) d = f ↔ E (orbit (facePerm R) d) = E f
-  exact E.injective.eq_iff.symm
 theorem rawHalfDegrees_iso {m : ℕ} {R S : RawOrientedRootedMap m}
-    (h : RawOrientedRootedMapIso R S) : rawHalfDegrees R.rotation = rawHalfDegrees S.rotation := by
-  obtain ⟨e, ha, hv, _⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h
-  let hf := mapsFacePerm_conj e ha hv; let E := mapOrbitEquiv e hf
-  let _ : Fintype (OrbitClass (facePerm R.rotation)) := Fintype.ofFinite _
-  let _ : Fintype (OrbitClass (facePerm S.rotation)) := Fintype.ofFinite _
-  change (Finset.univ : Finset (OrbitClass (facePerm R.rotation))).val.map _ =
-    (Finset.univ : Finset (OrbitClass (facePerm S.rotation))).val.map _
-  conv_rhs => rw [← Finset.map_univ_equiv E]
-  rw [Finset.map_val, Multiset.map_map]; apply Multiset.map_congr rfl; intro f _
-  exact congrArg (· / 2) (mapsFaceDegree_conj e hf f)
+    (h : RawOrientedRootedMapIso R S) : rawHalfDegrees R.rotation = rawHalfDegrees S.rotation := by sorry
 def mapHalfDegrees {m : ℕ} : MapsRootedMap m → Multiset ℕ :=
   MapsRootedMap.elim (fun R => rawHalfDegrees R.rotation)
     (fun _ _ => rawHalfDegrees_iso)
 def mapFaceWeight (q : ℕ → ℝ≥0) {m : ℕ} (M : MapsRootedMap m) : ℝ≥0 := ((mapHalfDegrees M).map q).prod
 def mapsRawPerimeter {m : ℕ} (R : RawOrientedRootedMap m) : ℕ := faceDegree (orbit (facePerm R.rotation) (R.rotation.edge R.rootDart))
 theorem mapsRawPerimeter_iso {m : ℕ} (R S : RawOrientedRootedMap m)
-    (h : RawOrientedRootedMapIso R S) : mapsRawPerimeter R = mapsRawPerimeter S := by
-  obtain ⟨e, ha, hv, hr⟩ := OrientedRootedBipartiteMap.rawOrientedRootedMapIso_iff.mp h; unfold mapsRawPerimeter
-  rw [mapsFaceDegree_conj e (mapsFacePerm_conj e ha hv)]
-  change faceDegree (orbit (facePerm S.rotation) (e (R.rotation.edge R.rootDart))) = _; rw [ha, hr]
+    (h : RawOrientedRootedMapIso R S) : mapsRawPerimeter R = mapsRawPerimeter S := by sorry
 def mapsPerimeter {m : ℕ} : MapsRootedMap m → ℕ := MapsRootedMap.elim mapsRawPerimeter mapsRawPerimeter_iso
 def mapPartition (q : ℕ → ℝ≥0) (n K : ℕ) : ℝ≥0 := ∑ M : MapsRootedCell n K, mapFaceWeight q M.1
 def boltzmannMapPMF (q : ℕ → ℝ≥0) (n K : ℕ) (h : 0 < mapPartition q n K) :
@@ -592,21 +463,8 @@ structure BoundaryRow (m : ℕ) where
   realized : Nonempty (BoundaryMapFiber perimeterHalf inner)
 namespace BoundaryRow
 def sigma {m : ℕ} (a : BoundaryRow m) : ℝ := Real.sqrt (a.inner.map (fun k : ℕ => (k : ℝ) * ((k : ℝ) - 1))).sum
-def delta {m : ℕ} (a : BoundaryRow m) : ℕ := a.inner.sup
-private theorem mapsInnerSum_pos (s : Multiset ℕ) (h : ∀ k ∈ s, 0 < k) (hbig : ∃ k ∈ s, 2 ≤ k) :
-    0 < (s.map (fun k : ℕ => (k : ℝ) * ((k : ℝ) - 1))).sum := by
-  obtain ⟨k, hk, h2⟩ := hbig; obtain ⟨r, rfl⟩ := Multiset.exists_cons_of_mem hk
-  simp only [Multiset.map_cons, Multiset.sum_cons]
-  have hr : 0 ≤ (r.map (fun x : ℕ => (x : ℝ) * ((x : ℝ) - 1))).sum := by
-    apply Multiset.sum_nonneg; intro x hx; obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.mp hx
-    have hjp : (1 : ℝ) ≤ j := by exact_mod_cast h j (Multiset.mem_cons_of_mem hj)
-    exact mul_nonneg (by positivity) (sub_nonneg.mpr hjp)
-  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast h2
-  exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) (by linarith)) hr
-theorem sigma_pos {m : ℕ} (a : BoundaryRow m) : 0 < a.sigma := Real.sqrt_pos.2 (mapsInnerSum_pos a.inner a.inner_pos a.nondigon)
 def verticesSubOne {m : ℕ} (a : BoundaryRow m) : ℕ := a.perimeterHalf + a.inner.sum - m
-theorem fiberFinite {m : ℕ} (a : BoundaryRow m) :
-    Finite (BoundaryMapFiber a.perimeterHalf a.inner) := inferInstance
+theorem fiberFinite {m : ℕ} (a : BoundaryRow m) : Finite (BoundaryMapFiber a.perimeterHalf a.inner) := inferInstance
 def boundaryLaw {m : ℕ} (a : BoundaryRow m) (c : ℝ) (hc : 0 < c) : MapLaw := by
   classical
   let _ := a.realized; let _ := a.fiberFinite
@@ -620,7 +478,6 @@ namespace BGW.Probability.BridgeConvergence
 noncomputable def weightPGF (w : ℕ → ℝ≥0) (z : ℂ) : ℂ := ∑' k : ℕ, (w k : ℂ) * z ^ k
 end BGW.Probability.BridgeConvergence
 attribute [instance] CommCStarAlgebra.toNormedCommRing
--- Use the complex norm and scalar-action instances from the development's imports.
 attribute [-instance] CommCStarAlgebra.toNormedCommRing NonUnitalCStarAlgebra.toNormedSpace
 open BGW.RandomMaps
 namespace BiconditionedTreesMaps
@@ -646,7 +503,6 @@ end BiconditionedTreesMaps
 namespace BGW.ContinuumTrees.BrownianBridge
 /-- The continuous Brownian bridge law, pinned by `maps_law_eq_iff`. -/
 noncomputable def law : ProbabilityMeasure C(unitInterval, ℝ) := sorry
--- Preserve the bridge law's height for the excursion law and CRT built from it.
 run_cmd Lean.modifyEnv fun env =>
   Lean.setDefHeightOverride env `BGW.ContinuumTrees.BrownianBridge.law 53
 end BGW.ContinuumTrees.BrownianBridge
@@ -691,8 +547,7 @@ noncomputable instance instPseudoMetricSpacePoint (g : C(unitInterval, ℝ)) : P
   dist_self := by sorry
   dist_comm := by sorry
   dist_triangle := by sorry
-theorem dist_point (g : C(unitInterval, ℝ)) (x y : Point g) :
-    dist x y = codingDist g x.time y.time := rfl
+theorem dist_point (g : C(unitInterval, ℝ)) (x y : Point g) : dist x y = codingDist g x.time y.time := rfl
 abbrev Space (g : C(unitInterval, ℝ)) : Type := SeparationQuotient (Point g)
 noncomputable def projection (g : C(unitInterval, ℝ)) (t : unitInterval) : Space g := SeparationQuotient.mk (⟨t⟩ : Point g)
 theorem projection_surjective (g : C(unitInterval, ℝ)) : Function.Surjective (projection g) := by
@@ -731,31 +586,188 @@ noncomputable def law : ProbabilityMeasure C(unitInterval, ℝ) :=
       inferInstance⟩
   bridges.map radialPath
 end BGW.ContinuumTrees.StandardBrownianExcursion
+open MeasureTheory ProbabilityTheory BGW.MetricMeasure BGW.ContinuumTrees BGW.ContinuumTrees.Coding
+namespace BrownianMap
+/-- The law of a centred Gaussian label process with covariance `min_{[s,t]} e`. -/
+structure IsBrownianLabelLaw (e : C(unitInterval, ℝ)) (ν : Measure C(unitInterval, ℝ)) : Prop where
+  gaussian : IsGaussianProcess (fun (t : unitInterval) (z : C(unitInterval, ℝ)) => z t) ν
+  mean : ∀ t, ∫ z, z t ∂ν = 0
+  covariance : ∀ s t, ∫ z, z s * z t ∂ν = intervalMin e s t
+/-- The law of the standard Brownian excursion with its Brownian labels. -/
+def IsLabelledExcursionLaw (L : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) : Prop :=
+  ∃ κ : Kernel C(unitInterval, ℝ) C(unitInterval, ℝ), IsMarkovKernel κ ∧
+    (L : Measure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) =
+      (StandardBrownianExcursion.law : Measure C(unitInterval, ℝ)) ⊗ₘ κ ∧
+    ∀ᵐ e ∂(StandardBrownianExcursion.law : Measure C(unitInterval, ℝ)), IsBrownianLabelLaw e (κ e)
+/-- The labelled Brownian excursion exists and its law is unique. -/
+theorem existsUnique_isLabelledExcursionLaw : ∃! L, IsLabelledExcursionLaw L := sorry
+/-- A continuous function on the square that is a pseudometric on the unit interval. -/
+structure IsPseudometricCode (c : C(unitInterval × unitInterval, ℝ)) : Prop where
+  self : ∀ s, c (s, s) = 0
+  comm : ∀ s t, c (s, t) = c (t, s)
+  triangle : ∀ s t u, c (s, u) ≤ c (s, t) + c (t, u)
+/-- The continuous pseudometrics on the unit interval. -/
+abbrev PseudometricCode := {c : C(unitInterval × unitInterval, ℝ) // IsPseudometricCode c}
+
+namespace PseudometricCode
+/-- The unit interval, carrying a pseudometric `c` instead of its usual distance. -/
+@[ext]
+structure Point (c : PseudometricCode) where
+  /-- The time represented by the point. -/
+  time : unitInterval
+set_option backward.privateInPublic true in
+set_option backward.privateInPublic.warn false in
+theorem Point.instPseudoMetricSpace._proof_1 (c : PseudometricCode) (x y : c.Point) :
+    ↑(NNReal.mk ((fun p q => c.1 (p.time, q.time)) x y)
+      (@dist_nonneg' (c.Point) x y (fun p q => c.1 (p.time, q.time))
+        (fun p => c.2.self p.time) (fun p q => c.2.comm p.time q.time)
+        (fun p q r => c.2.triangle p.time q.time r.time))) =
+      ENNReal.ofReal (c.1 (x.time, y.time)) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_2 (c : PseudometricCode) :
+    @uniformity c.Point
+        (UniformSpace.ofDist (fun p q => c.1 (p.time, q.time))
+          (fun p => c.2.self p.time) (fun p q => c.2.comm p.time q.time)
+          (fun p q r => c.2.triangle p.time q.time r.time)) =
+      ⨅ ε, ⨅ (_ : ε > 0), Filter.principal
+        {p : c.Point × c.Point | c.1 (p.1.time, p.2.time) < ε} := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_3 (c : PseudometricCode) :
+    (@Bornology.cobounded c.Point
+      (Bornology.ofDist (fun p q => c.1 (p.time, q.time))
+        (fun p q => c.2.comm p.time q.time)
+        (fun p q r => c.2.triangle p.time q.time r.time))).sets =
+      {s | ∃ C, ∀ (x : c.Point), x ∈ sᶜ → ∀ (y : c.Point), y ∈ sᶜ →
+        c.1 (x.time, y.time) ≤ C} := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_4 (c : PseudometricCode) (p : c.Point) : c.1 (p.time, p.time) = 0 := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_5 (c : PseudometricCode) (p q : c.Point) : c.1 (p.time, q.time) = c.1 (q.time, p.time) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_6 (c : PseudometricCode) (p q r : c.Point) : c.1 (p.time, r.time) ≤ c.1 (p.time, q.time) + c.1 (q.time, r.time) := sorry -- construction hole
+theorem Point.instPseudoMetricSpace._proof_7 (c : PseudometricCode) (x y : c.Point) : 0 ≤ c.1 (x.time, y.time) := sorry -- construction hole
+noncomputable instance Point.instPseudoMetricSpace (c : PseudometricCode) :
+    PseudoMetricSpace (Point c) :=
+  PseudoMetricSpace.mk
+    (toDist := Dist.mk (fun p q => c.1 (p.time, q.time)))
+    (Point.instPseudoMetricSpace._proof_4 c)
+    (Point.instPseudoMetricSpace._proof_5 c)
+    (Point.instPseudoMetricSpace._proof_6 c)
+    (fun x y => ↑(NNReal.mk ((fun p q => c.1 (p.time, q.time)) x y)
+      (Point.instPseudoMetricSpace._proof_7 c x y)))
+    (Point.instPseudoMetricSpace._proof_1 c)
+    (UniformSpace.ofDist (fun p q => c.1 (p.time, q.time))
+      (Point.instPseudoMetricSpace._proof_4 c)
+      (Point.instPseudoMetricSpace._proof_5 c)
+      (Point.instPseudoMetricSpace._proof_6 c))
+    (Point.instPseudoMetricSpace._proof_2 c)
+    (Bornology.ofDist (fun p q => c.1 (p.time, q.time))
+      (Point.instPseudoMetricSpace._proof_5 c)
+      (Point.instPseudoMetricSpace._proof_6 c))
+    (Point.instPseudoMetricSpace._proof_3 c)
+/-- The metric space obtained by identifying times at zero coding distance. -/
+abbrev Quotient (c : PseudometricCode) := SeparationQuotient (Point c)
+instance Quotient.instCompactSpace (c : PseudometricCode) : CompactSpace c.Quotient := sorry -- construction hole
+instance Quotient.instNonempty (c : PseudometricCode) : Nonempty c.Quotient := sorry -- construction hole
+noncomputable instance Quotient.instMeasurableSpace (c : PseudometricCode) :
+    MeasurableSpace c.Quotient := borel _
+instance Quotient.instBorelSpace (c : PseudometricCode) : BorelSpace c.Quotient := ⟨rfl⟩
+/-- The projection of times to the coded metric space. -/
+noncomputable def proj (c : PseudometricCode) (s : unitInterval) : c.Quotient :=
+  SeparationQuotient.mk ⟨s⟩
+theorem mass._proof_1 (c : PseudometricCode) :
+    @IsProbabilityMeasure c.Quotient (PseudometricCode.Quotient.instMeasurableSpace c)
+      (@Measure.map unitInterval c.Quotient
+        (@Subtype.instMeasurableSpace ℝ (fun x => x ∈ unitInterval) Real.measurableSpace)
+        (PseudometricCode.Quotient.instMeasurableSpace c) c.proj
+        (@volume unitInterval unitInterval.instMeasureSpaceElemReal)) := sorry -- construction hole
+/-- The image of Lebesgue measure on the coded metric space. -/
+noncomputable def mass (c : PseudometricCode) : ProbabilityMeasure c.Quotient :=
+  ⟨(volume : Measure unitInterval).map c.proj, mass._proof_1 c⟩
+/-- The compact measured metric space coded by a pseudometric on the unit interval. -/
+noncomputable def compactMeasuredSpace (c : PseudometricCode) : CompactMeasuredSpace.{0} :=
+  CompactMeasuredSpace.of c.Quotient c.mass
+/-- The measured isometry class of the space coded by a pseudometric on the unit interval. -/
+noncomputable def space (c : PseudometricCode) : MeasuredGHSpace.{0} :=
+  toMeasuredGHSpace c.compactMeasuredSpace
+end PseudometricCode
+theorem cyclicMin._proof_1 : Std.MinEqOr ℝ := sorry -- construction hole
+theorem cyclicMin._proof_2 : Std.MaxEqOr ℝ := sorry -- construction hole
+section
+attribute [local instance high] cyclicMin._proof_1 cyclicMin._proof_2
+/-- The larger of the minima of `z` on the two closed arcs of the circle joining `s` and `t`. -/
+noncomputable def cyclicMin (z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  max (intervalMin z s t) (min (intervalMin z 0 (min s t)) (intervalMin z (max s t) 1))
+end
+theorem cyclicCost._proof_1 : (1 + 1).AtLeastTwo := sorry -- construction hole
+section
+attribute [local instance high] cyclicCost._proof_1
+/-- The cyclic label cost between two times, extended by symmetry. -/
+noncomputable def cyclicCost (z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  z s + z t - 2 * cyclicMin z s t
+end
+open scoped Classical in
+/-- The cost of one link: free in the same tree vertex, the cyclic label cost otherwise. -/
+noncomputable def chainLink (e z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  if codingDist e s t = 0 then 0 else cyclicCost z s t
+/-- The infimum of the costs of the finite chains `s, r₁, …, r_k, t`. -/
+noncomputable def dStar (e z : C(unitInterval, ℝ)) (s t : unitInterval) : ℝ :=
+  ⨅ l : List unitInterval, ((s :: l).zipWith (chainLink e z) (l ++ [t])).sum
+theorem continuous_dStar (e z : C(unitInterval, ℝ)) :
+    Continuous fun p : unitInterval × unitInterval => dStar e z p.1 p.2 := sorry -- construction hole
+theorem dStarCode._proof_1 (e z : C(unitInterval, ℝ)) :
+    IsPseudometricCode (ContinuousMap.mk (fun p : unitInterval × unitInterval => dStar e z p.1 p.2)
+      (continuous_dStar e z)) := sorry -- construction hole
+/-- The chain pseudometric coded as a continuous pseudometric on the unit interval. -/
+noncomputable def dStarCode (e z : C(unitInterval, ℝ)) : PseudometricCode :=
+  ⟨⟨fun p => dStar e z p.1 p.2, continuous_dStar e z⟩, dStarCode._proof_1 e z⟩
+/-- The measured isometry class of the Brownian sphere coded by `(e, z)`. -/
+noncomputable def sphere (p : C(unitInterval, ℝ) × C(unitInterval, ℝ)) : MeasuredGHSpace.{0} :=
+  (dStarCode p.1 p.2).space
+/-- The law of the coded space, for a law on pairs of excursion and label paths. -/
+noncomputable def sphereLaw (L : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ))) :
+    ProbabilityMeasure MeasuredGHSpace.{0} :=
+  L.map sphere
+end BrownianMap
 open MeasureTheory BGW.MetricMeasure BGW.ContinuumTrees
 namespace BiconditionedTreesMaps
 def crtCoding (g : C(unitInterval, ℝ)) : MeasuredGHSpace.{0} := (Coding.rootedMeasuredGHSpace g).forgetRoot
 def crtLaw : MapLaw := StandardBrownianExcursion.law.map crtCoding
 abbrev PrescribedBoundaryArray := (j : ℕ) → BoundaryRow (j + 1)
 def BoundaryArrayGrows (a : PrescribedBoundaryArray) : Prop := Tendsto (fun j => (a j).verticesSubOne) atTop atTop
-/-- Prescribed-degree compactness and the sphere and excursion CRT limits.
-The sphere field fixes `sphereLaw` by uniqueness of the quadrangulation limit. -/
-structure MapInvariancePrinciple (sphereLaw : MapLaw) : Prop where
-  compact : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
-    IsCompact (closure (Set.range (fun j =>
-      (a j).boundaryLaw (Real.sqrt ((a j).sigma + (a j).perimeterHalf))⁻¹
-        (inv_pos.mpr (Real.sqrt_pos.mpr
-          (add_pos_of_pos_of_nonneg (a j).sigma_pos (Nat.cast_nonneg _)))))))
-  sphere : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
-    Tendsto (fun j => (a j).perimeterHalf / (a j).sigma) atTop (𝓝 0) →
-    Tendsto (fun j => (a j).delta / (a j).sigma) atTop (𝓝 0) →
-    Tendsto (fun j => (a j).boundaryLaw (Real.sqrt (3 / (2 * (a j).sigma)))
-      (Real.sqrt_pos.mpr (div_pos (by norm_num) (mul_pos (by norm_num) (a j).sigma_pos))))
-      atTop (𝓝 sphereLaw)
-  tree : ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
+theorem MapTreeLimit._proof_2 : (1 + 1).AtLeastTwo := by sorry
+theorem MapTreeLimit._proof_3 : ∀ (a : PrescribedBoundaryArray) (j : ℕ),
+    @LT.lt.{0} ℝ (@Preorder.toLT.{0} ℝ (@PartialOrder.toPreorder.{0} ℝ Real.partialOrder))
+      (@OfNat.ofNat.{0} ℝ (nat_lit 0) (@Zero.toOfNat0.{0} ℝ (@MulZeroClass.toZero.{0} ℝ
+        (@MulZeroOneClass.toMulZeroClass.{0} ℝ (@MonoidWithZero.toMulZeroOneClass.{0} ℝ
+          (@GroupWithZero.toMonoidWithZero.{0} ℝ (@DivisionSemiring.toGroupWithZero.{0} ℝ
+            (@Semifield.toDivisionSemiring.{0} ℝ (@Field.toSemifield.{0} ℝ Real.instField)))))))))
+      (@Inv.inv.{0} ℝ (@InvOneClass.toInv.{0} ℝ (@DivInvOneMonoid.toInvOneClass.{0} ℝ
+        (@DivisionMonoid.toDivInvOneMonoid.{0} ℝ (@GroupWithZero.toDivisionMonoid.{0} ℝ
+          (@DivisionSemiring.toGroupWithZero.{0} ℝ (@Semifield.toDivisionSemiring.{0} ℝ
+            (@Field.toSemifield.{0} ℝ Real.instField)))))))
+        (Real.sqrt (@HMul.hMul.{0, 0, 0} ℝ ℝ ℝ (@instHMul.{0} ℝ Real.instMul)
+          (@OfNat.ofNat.{0} ℝ (nat_lit 2) (@instOfNatAtLeastTwo.{0} ℝ (nat_lit 2)
+            Real.instNatCast MapTreeLimit._proof_2))
+          (@Nat.cast.{0} ℝ Real.instNatCast ((a j).perimeterHalf : ℕ))))) := by sorry
+theorem MapTreeLimit._proof_4 :
+    @OpensMeasurableSpace.{1} MeasuredGHSpace.{0}
+      (@UniformSpace.toTopologicalSpace.{1} MeasuredGHSpace.{0}
+        (@PseudoMetricSpace.toUniformSpace.{1} MeasuredGHSpace.{0} MeasuredGHSpace.instPseudoMetricSpace.{0}))
+      MeasuredGHSpace.instMeasurableSpace.{0} := by sorry
+/-- The cited limit used by Theorem 5.4 (iii) (part of Theorem 1.3 of Marzouk, Ann. H. Lebesgue 5, 2022). The maps are uniform
+with prescribed inner half-degrees `k` and `σ² = ∑ k (k - 1)`. If the half-perimeter dominates `σ`, distances divided by the
+square root of the perimeter converge to the Brownian tree. -/
+def MapTreeLimit : Prop :=
+  ∀ a : PrescribedBoundaryArray, BoundaryArrayGrows a →
     Tendsto (fun j => (a j).perimeterHalf / (a j).sigma) atTop atTop →
-    Tendsto (fun j => (a j).boundaryLaw (Real.sqrt (2 * (a j).perimeterHalf))⁻¹
-      (inv_pos.mpr (Real.sqrt_pos.mpr (mul_pos (by norm_num)
-        (Nat.cast_pos.mpr (a j).perimeter_pos))))) atTop (𝓝 crtLaw)
+    Tendsto (fun j => (a j).boundaryLaw
+      (Real.sqrt (@OfNat.ofNat ℝ (nat_lit 2) (@instOfNatAtLeastTwo ℝ (nat_lit 2)
+        Real.instNatCast MapTreeLimit._proof_2) * ((a j).perimeterHalf : ℝ)))⁻¹
+      (MapTreeLimit._proof_3 a j)) atTop
+      (@nhds MapLaw
+        (@MeasureTheory.ProbabilityMeasure.instTopologicalSpace.{1} MeasuredGHSpace.{0}
+          MeasuredGHSpace.instMeasurableSpace.{0}
+          (@UniformSpace.toTopologicalSpace.{1} MeasuredGHSpace.{0}
+            (@PseudoMetricSpace.toUniformSpace.{1} MeasuredGHSpace.{0}
+              MeasuredGHSpace.instPseudoMetricSpace.{0}))
+          MapTreeLimit._proof_4)
+        crtLaw)
 end BiconditionedTreesMaps
 theorem BGW.ContinuumTrees.BrownianBridge.maps_law_eq_iff
     (μ : ProbabilityMeasure C(unitInterval, ℝ)) :
@@ -770,7 +782,6 @@ set_option warn.sorry false
 set_option linter.auxLemma false
 open MeasureTheory ProbabilityTheory Filter Set Topology
 open scoped Classical ENNReal NNReal BigOperators ProbabilityTheory Asymptotics Topology
--- Preserve the library's explicit order and numeral instance arguments.
 macro "twoReal[" h:term "]" : term =>
   `(@OfNat.ofNat ℝ (nat_lit 2) (@instOfNatAtLeastTwo ℝ (nat_lit 2) Real.instNatCast $h))
 open BGW BGW.Probability
@@ -791,8 +802,6 @@ attribute [local instance high] weightRadius._proof_1 in
 noncomputable def weightRadius (w : ℕ → ℝ≥0) : ℝ≥0∞ :=
   (FormalMultilinearSeries.ofScalars ℂ fun k => (w k : ℂ)).radius
 end BiconditionedTreesMaps
-variable {T : ℝ} {E : Type*}
-variable {T : ℝ} {E : Type*}
 namespace BGW.Probability.WeightedBridge
 noncomputable def stepTotalMass (v : ℕ → ℝ≥0) : ℝ≥0∞ :=
   ∑' k, (v k : ℝ≥0∞)
@@ -896,7 +905,6 @@ def mapBoundaryComplement {q : ℕ → ℝ≥0} {ρ : ℝ≥0}
 def mapBoundaryExcess {q : ℕ → ℝ≥0} {ρ : ℝ≥0}
     (b : BoundaryStep (mapMobileTheta q) ρ) (n K : ℕ) : ℝ :=
   (K : ℝ) - (1 - mapBoundaryComplement b) * n
--- The development generates this numeral instance in the example's weight definition.
 theorem stableExampleMapWeights._proof_3 : (3 + 1).AtLeastTwo :=
   @Nat.instAtLeastTwoHAddOfNat 3 (@Nat.instNeZeroSucc 2)
 def mapBoundaryFiniteScale {q : ℕ → ℝ≥0} {ρ : ℝ≥0}
@@ -912,9 +920,11 @@ open BGW BGW.Analysis.RegularVariation BGW.MetricMeasure
 open BGW.Probability BGW.Probability.BridgeConvergence BGW.Probability.RandomWalk
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
-/-- Theorem 5.4 (i) (`thm:nongenstable`, `thm:nongenstable_drift`).
-The index-two boundary regime converges to the Brownian sphere. -/
-theorem theorem_5_4_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+/-- Theorem 5.4 (i) (`thm:nongenstable`, `thm:nongenstable_drift`). If the stable index is two
+and `λₙ / rₙ` has a finite limit, distances multiplied by `v^(-1/4)` give the Brownian
+sphere in GHP, where `v` depends on whether the boundary law has finite variance. -/
+theorem theorem_5_4_i (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
@@ -924,11 +934,12 @@ theorem theorem_5_4_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
       else 8 * r (n j) ^ 2 / (9 * mapBoundaryMean b)
     (∀ᶠ j in atTop, 0 < v j) ∧
       Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
-        (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) := sorry
-
-/-- Theorem 5.4 (ii) (`thm:nongenstable`, `thm:nongenstable_gaussien`).
-Negative sublinear excess gives an interior matched tilt and a Brownian sphere limit. -/
-theorem theorem_5_4_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+        (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
+/-- Theorem 5.4 (ii) (`thm:nongenstable`, `thm:nongenstable_gaussien`). If `λₙ / rₙ → -∞` and
+`λₙ / n → 0`, there are tilts `ρ (1 - εₙ)` with `εₙ → 0` that match the vertex proportion,
+and distances multiplied by `v^(-1/4)` give the Brownian sphere in GHP. -/
+theorem theorem_5_4_ii (E : ProbabilityMeasure (C(unitInterval, ℝ) × C(unitInterval, ℝ)))
+    (_hE : BrownianMap.IsLabelledExcursionLaw E)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -943,11 +954,15 @@ theorem theorem_5_4_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
           (9 * mapBoundaryComplement b * ε j)
       (∀ᶠ j in atTop, 0 < v j) ∧
         Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
-          (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 B) := sorry
-
-/-- Theorem 5.4 (iii) (`thm:nongenstable`, `thm:nongenstable_condensation`).
-Positive excess above the condensation threshold gives the excursion CRT limit. -/
-theorem theorem_5_4_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+          (v j ^ (-(1 : ℝ) / 4))) atTop (𝓝 (BrownianMap.sphereLaw E)) := sorry
+/-- Theorem 5.4 (iii) (`thm:nongenstable`, `thm:nongenstable_condensation`). Let `λₙ` be the
+excess `mapBoundaryExcess` and `d = 1 - A(ρ)` (`mapBoundaryComplement`). If `λₙ / rₙ → ∞`,
+distances multiplied by `(2λₙ/d)^(-1/2)` give the Brownian CRT in GHP, under `MapTreeLimit`.
+Three corrections to the printed theorem: the scale there is `(2λₙ)^(-1/2)`; the weights
+`θ(k) ρ^k`, not `θ(k) ρ^(-k)`, vary regularly; in finite variance the printed threshold
+`√(c log n)` becomes `λₙ/d - 1 ≥ √(c N log N)`, with `N = n - Kₙ` and
+`c > (β - 3) Var(Z | Z > 0)`, where `Z` has law `b.law`. -/
+theorem theorem_5_4_iii (_hTree : MapTreeLimit)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α β : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -964,11 +979,10 @@ theorem theorem_5_4_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (∀ᶠ j in atTop, 0 < v j) ∧
       Tendsto (fun j => boltzmannMapLaw q (n j) (K j)
         (v j ^ (-(1 : ℝ) / 2))) atTop (𝓝 crtLaw) := sorry
-
-/-- Theorem 5.5 (`thm:skewed_stable`).
-The skew stable regime gives tight laws and excludes deterministic limits. -/
-theorem theorem_5_5 (B : MapLaw) (_hIP : MapInvariancePrinciple B)
-    (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
+/-- Theorem 5.5 (`thm:skewed_stable`). If the stable index is strictly between one and two and
+`λₙ / rₙ` has a finite limit, the laws with distances multiplied by `rₙ^(-1/2)` are tight in
+GHP and do not converge to any deterministic compact measured space. -/
+theorem theorem_5_5 (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (_hα : α < 2) (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
     (_stable : BoundaryStableStep b.law α L) (_norming : StableNorming b.law α L r)

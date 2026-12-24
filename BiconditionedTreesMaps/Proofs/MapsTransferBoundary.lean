@@ -1,5 +1,6 @@
 module
 
+public import BiconditionedTreesMaps.Defs.MapsTreeLimit
 public import BiconditionedTreesMaps.Defs.MapsInvariance
 import BGW.MetricMeasure.GHPSeparability
 import BGW.Probability.WeakConvergence
@@ -164,7 +165,7 @@ theorem compact_boundary_subseq {B : MapLaw} (hIP : MapInvariancePrinciple B)
 
 /-- The CRT limit applies along arbitrary diverging inner face counts. The
 filling array supplies the missing counts and has the same perimeter regime. -/
-theorem tree_boundary_of_counts {B : MapLaw} (hIP : MapInvariancePrinciple B)
+theorem tree_boundary_of_counts (hTree : MapTreeLimit)
     {m : ℕ → ℕ} (a : (j : ℕ) → BoundaryRow (m j + 1))
     (hm : Tendsto m atTop atTop)
     (hg : Tendsto (fun j => (a j).verticesSubOne) atTop atTop)
@@ -181,7 +182,7 @@ theorem tree_boundary_of_counts {B : MapLaw} (hIP : MapInvariancePrinciple B)
   let b := fun j => a (ns (ms j))
   have hs : Tendsto (ns ∘ ms) atTop atTop := hns.comp hms.tendsto_atTop
   let c := completeArray b filler
-  have hc := hIP.tree c
+  have hc := hTree c
     (completeArray_tendsto hmono.injective b filler BoundaryRow.verticesSubOne (hg.comp hs) hfg)
     (completeArray_tendsto hmono.injective b filler (fun r => r.perimeterHalf / r.sigma)
       (hp.comp hs) hfp)

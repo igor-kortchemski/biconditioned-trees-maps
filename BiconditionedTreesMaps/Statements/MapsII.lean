@@ -48,7 +48,7 @@ theorem example_5_3 :
 normed vertex excess and stable index two, the scaled map law converges in GHP to the
 Brownian sphere, using the appropriate fourth-power scale for the boundary variance.
 The imported map limit is supplied by `MapInvariancePrinciple`. -/
-theorem theorem_5_4_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_4_i_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)
@@ -65,7 +65,7 @@ theorem theorem_5_4_i (B : MapLaw) (_hIP : MapInvariancePrinciple B)
 diverging normed excess with sublinear unscaled excess, a relative interior tilt
 matches the vertex fraction. Scaling by the inverse fourth root of the corresponding
 variance-regime scale gives the Brownian sphere in GHP, using `MapInvariancePrinciple`. -/
-theorem theorem_5_4_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_4_ii_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -87,7 +87,7 @@ theorem theorem_5_4_ii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
 positive diverging normed excess, a regularly varying positive tilt and the corrected
 finite-variance threshold, scaling by `(2λₙ/d)⁻¹ᐟ²` gives the standard-excursion CRT in
 GHP, using `MapInvariancePrinciple`. -/
-theorem theorem_5_4_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_4_iii_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α β : ℝ) (L : ℝ → ℝ) (r : ℕ → ℝ)
@@ -110,7 +110,7 @@ theorem theorem_5_4_iii (B : MapLaw) (_hIP : MapInvariancePrinciple B)
 and finite normed excess, the maps at inverse square-root norming have tight GHP laws
 and the sequence does not converge in law to any deterministic compact measured space.
 The imported tightness input is supplied by `MapInvariancePrinciple`. -/
-theorem theorem_5_5 (B : MapLaw) (_hIP : MapInvariancePrinciple B)
+theorem theorem_5_5_of_invariancePrinciple (B : MapLaw) (_hIP : MapInvariancePrinciple B)
     (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (_setup : MapSetup q n K)
     (ρ : ℝ≥0) (b : BoundaryStep (mapMobileTheta q) ρ)
     (α : ℝ) (_hα : α < 2) (L : ℝ → ℝ) (r : ℕ → ℝ) (lam : ℝ)

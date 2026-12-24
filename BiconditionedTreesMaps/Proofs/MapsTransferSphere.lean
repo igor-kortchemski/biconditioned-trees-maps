@@ -187,6 +187,22 @@ theorem sphere_of_brownianData {B : MapLaw} (hIP : MapInvariancePrinciple B)
   exact (boltzmannMapLaw_eq_scaledSamplingLaw q _ _ (hZ j) (by positivity)).symm.trans
     (congrArg (boltzmannMapLaw q (n j) (K j)) (brownianScale_eq_sqrt (hw j)).symm)
 
+/-- Brownian degree data imply convergence of the biconditioned Boltzmann maps to `B`. This is the
+only property of the limit law that Theorems 1.2, 5.2 and 5.4 (i), (ii) use. -/
+@[expose] def SphereTransfer (B : MapLaw) : Prop :=
+  ∀ (q : ℕ → ℝ≥0) (n K : ℕ → ℕ) (hZ : ∀ j, 0 < mapPartition q (n j) (K j)),
+    Tendsto K atTop atTop → Tendsto (fun j => n j - K j) atTop atTop →
+    ∀ {w : ℕ → ℝ}, (∀ j, 0 < w j) →
+      BrownianData (fun j => boltzmannMapPMF q (n j) (K j) (hZ j))
+        (fun _ M => mapHalfDegrees M.val) w →
+      Tendsto (fun j => boltzmannMapLaw q (n j) (K j) ((4 * w j / 9) ^ (-(1 : ℝ) / 4)))
+        atTop (𝓝 B)
+
+/-- The invariance principle for prescribed degrees gives the transfer. -/
+theorem sphereTransfer_of_invariance {B : MapLaw} (hIP : MapInvariancePrinciple B) :
+    SphereTransfer B :=
+  fun q n K hZ hK hF _ hw hData => sphere_of_brownianData hIP q n K hZ hK hF hw hData
+
 /-- Uniform maps with deterministic all-face profiles have the Brownian sphere limit
 when the factorial moments concentrate at the reference scale and the largest face
 is negligible. -/
